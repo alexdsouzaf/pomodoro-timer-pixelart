@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "title": "Pomodoro Pixel Timer",
+    "description": "Um timer pomodoro com visual pixel art para aumentar sua produtividade.",
+    "ogLocale": "pt_BR"
+  },
+  "page": {
+    "title": "🍅 POMODORO PIXEL",
+    "ad": "ANÚNCIO — 320×50",
+    "about": {
+      "heading": "O QUE É O MÉTODO POMODORO?",
+      "description": "O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco Cirillo nos anos 1980. Ela usa intervalos de foco para aumentar a produtividade.",
+      "steps": [
+        "Escolha uma tarefa para realizar",
+        "Trabalhe com foco total por 25 minutos",
+        "Faça uma pausa curta de 5 minutos",
+        "A cada 4 ciclos, faça uma pausa longa"
+      ],
+      "conclusion": "Repita o ciclo e acompanhe seu progresso. Com o tempo, sua concentração e produtividade aumentam naturalmente!"
+    }
+  },
+  "timer": {
+    "focusTab": "FOCO",
+    "breakTab": "DESCANSO",
+    "workLabel": "TRABALHO",
+    "breakLabel": "DESCANSO",
+    "start": "▶ INICIAR",
+    "pause": "❚❚ PAUSAR",
+    "reset": "↺ RESET",
+    "config": "⚙ CONFIG",
+    "configTitle": "CONFIGURAR DESCANSO",
+    "breakMinutes": "Minutos de descanso:",
+    "save": "SALVAR",
+    "cancel": "CANCELAR"
+  },
+  "langSwitcher": {
+    "label": "EN"
+  }
+}

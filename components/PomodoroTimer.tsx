@@ -33,7 +33,23 @@ const DEFAULT_WORK_MINUTES = 25;
 /** Duração padrão do descanso curto (5 min) */
 const DEFAULT_BREAK_MINUTES = 5;
 
-export default function PomodoroTimer() {
+/** Translations passed down from the server page component. */
+interface TimerDict {
+  focusTab: string;
+  breakTab: string;
+  workLabel: string;
+  breakLabel: string;
+  start: string;
+  pause: string;
+  reset: string;
+  config: string;
+  configTitle: string;
+  breakMinutes: string;
+  save: string;
+  cancel: string;
+}
+
+export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
   /**
    * === ESTADOS (useState) ===
    *
@@ -222,13 +238,13 @@ export default function PomodoroTimer() {
           onClick={handleSwitchToWork}
           className={`pixel-tab ${mode === "work" ? "active" : ""}`}
         >
-          FOCO
+          {dict.focusTab}
         </button>
         <button
           onClick={handleSwitchToBreak}
           className={`pixel-tab ${mode === "break" ? "active" : ""}`}
         >
-          DESCANSO
+          {dict.breakTab}
         </button>
       </div>
 
@@ -266,7 +282,7 @@ export default function PomodoroTimer() {
         <div className="absolute flex flex-col items-center">
           <span className="pixel-time">{timeStr}</span>
           <span className="pixel-mode-label">
-            {mode === "work" ? "TRABALHO" : "DESCANSO"}
+            {mode === "work" ? dict.workLabel : dict.breakLabel}
           </span>
         </div>
       </div>
@@ -277,21 +293,21 @@ export default function PomodoroTimer() {
       <div className="flex flex-wrap justify-center gap-3">
         {status !== "running" ? (
           <button onClick={handleStart} className="pixel-btn pixel-btn-green">
-            ▶ INICIAR
+            {dict.start}
           </button>
         ) : (
           <button onClick={handlePause} className="pixel-btn pixel-btn-yellow">
-            ❚❚ PAUSAR
+            {dict.pause}
           </button>
         )}
         <button onClick={handleReset} className="pixel-btn pixel-btn-gray">
-          ↺ RESET
+          {dict.reset}
         </button>
         <button
           onClick={() => setShowConfig(true)}
           className="pixel-btn pixel-btn-blue"
         >
-          ⚙ CONFIG
+          {dict.config}
         </button>
       </div>
 
@@ -306,9 +322,9 @@ export default function PomodoroTimer() {
             className="pixel-modal"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="pixel-modal-title">CONFIGURAR DESCANSO</h2>
+            <h2 className="pixel-modal-title">{dict.configTitle}</h2>
             <div className="flex flex-col items-center gap-4 mt-4">
-              <label className="pixel-label">Minutos de descanso:</label>
+              <label className="pixel-label">{dict.breakMinutes}</label>
               {/* Stepper: botões - e + alteram configBreak dentro dos limites 1–60 */}
               <div className="flex items-center gap-3">
                 <button
@@ -334,13 +350,13 @@ export default function PomodoroTimer() {
               </div>
               <div className="flex gap-3 mt-2">
                 <button onClick={handleSaveConfig} className="pixel-btn pixel-btn-green">
-                  SALVAR
+                  {dict.save}
                 </button>
                 <button
                   onClick={() => setShowConfig(false)}
                   className="pixel-btn pixel-btn-gray"
                 >
-                  CANCELAR
+                  {dict.cancel}
                 </button>
               </div>
             </div>
