@@ -1,26 +1,69 @@
+/**
+ * app/page.tsx  —  Página inicial (rota "/")
+ *
+ * No Next.js App Router, cada arquivo "page.tsx" dentro de app/ define
+ * uma rota pública. Este arquivo corresponde à URL raiz "/".
+ *
+ * Por padrão, componentes em app/ são React Server Components (RSC):
+ * renderizados no servidor, sem JavaScript no cliente. Como esta página
+ * não tem interatividade própria (a lógica fica em PomodoroTimer), ela
+ * pode ser um RSC — sem "use client".
+ *
+ * Estrutura da página (mobile-first):
+ *   ┌──────────────────────┐
+ *   │  Banner AdSense topo │  ← espaço reservado para monetização
+ *   ├──────────────────────┤
+ *   │  🍅 POMODORO PIXEL   │
+ *   │  ┌────────────────┐  │
+ *   │  │  Timer card    │  │  ← componente interativo (Client Component)
+ *   │  └────────────────┘  │
+ *   │  Explicação Pomodoro │
+ *   ├──────────────────────┤
+ *   │  Banner AdSense base │  ← fixo na parte inferior (sticky bottom)
+ *   └──────────────────────┘
+ */
+
+/**
+ * Importa o componente de timer. O alias "@/" mapeia para a raiz do projeto
+ * (configurado em tsconfig.json como "paths": { "@/*": ["./*"] }).
+ */
 import PomodoroTimer from "@/components/PomodoroTimer";
 
 export default function Home() {
   return (
+    // Container principal: coluna flexível que ocupa toda a altura da tela
     <div className="flex flex-col min-h-screen">
-      {/* Top AdSense banner */}
+
+      {/* ── Banner superior (AdSense) ──────────────────────────────────────
+          Espaço reservado para um banner de 320×50 (tamanho mobile padrão).
+          Quando o AdSense for configurado, basta substituir o conteúdo deste
+          div pelo script/ins do Google Ads.                                 */}
       <div className="ad-banner w-full h-[60px]">
         ANÚNCIO — 320×50
       </div>
 
-      {/* Main content */}
+      {/* ── Conteúdo principal ─────────────────────────────────────────────
+          flex-1 faz com que esta área cresça e ocupe o espaço disponível
+          entre os dois banners.                                             */}
       <main className="flex flex-col flex-1 items-center gap-6 px-4 py-6">
-        {/* App title */}
+
+        {/* Título do aplicativo */}
         <h1 className="text-center" style={{ fontSize: "0.7rem", letterSpacing: "0.08em", color: "#e05252" }}>
           🍅 POMODORO PIXEL
         </h1>
 
-        {/* Timer card */}
+        {/* Card que envolve o timer com a estilização pixel-art
+            max-w-[400px] limita a largura em telas grandes, mantendo
+            o layout mobile-first agradável em desktops também.        */}
         <div className="pixel-card w-full max-w-[400px]">
+          {/* PomodoroTimer é um Client Component ("use client") —
+              toda a lógica de useState/useEffect/intervalos fica lá */}
           <PomodoroTimer />
         </div>
 
-        {/* Pomodoro explanation */}
+        {/* ── Seção explicativa do Método Pomodoro ───────────────────────
+            Conteúdo estático — renderizado no servidor, sem JavaScript
+            adicional no cliente. Ótimo para SEO.                        */}
         <div className="pomodoro-info">
           <h2>O QUE É O MÉTODO POMODORO?</h2>
           <p>
@@ -40,7 +83,9 @@ export default function Home() {
         </div>
       </main>
 
-      {/* Bottom AdSense banner */}
+      {/* ── Banner inferior (AdSense) ───────────────────────────────────────
+          "sticky bottom-0" mantém o banner visível no rodapé da tela
+          enquanto o usuário rola o conteúdo — maximiza visibilidade do anúncio. */}
       <div className="ad-banner w-full h-[60px] sticky bottom-0">
         ANÚNCIO — 320×50
       </div>
