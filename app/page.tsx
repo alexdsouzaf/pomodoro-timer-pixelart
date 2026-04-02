@@ -45,20 +45,19 @@ export default function Home() {
       {/* ── Conteúdo principal ─────────────────────────────────────────────
           flex-1 faz com que esta área cresça e ocupe o espaço disponível
           entre os dois banners.                                             */}
-      <main className="flex flex-col flex-1 items-center gap-6 px-4 lg:px-10 py-6">
+      <main className="flex flex-col flex-1 items-center gap-6 px-4 py-6">
 
         {/* Título do aplicativo */}
-        <h1 className="text-center" style={{ fontSize: "clamp(0.7rem, 1.5vw, 1.1rem)", letterSpacing: "0.08em", color: "#e05252" }}>
+        <h1 className="text-center" style={{ fontSize: "clamp(1rem, 2.5vw, 1.5rem)", letterSpacing: "0.08em", color: "#e05252" }}>
           🍅 POMODORO PIXEL
         </h1>
 
-        {/* Em telas grandes (lg+), timer e info ficam lado a lado para
-            aproveitar melhor o espaço horizontal. Em mobile permanecem
-            empilhados verticalmente.                                         */}
-        <div className="flex flex-col lg:flex-row gap-6 w-full max-w-[900px] lg:items-start">
+        {/* Coluna central com largura generosa para aproveitar o espaço
+            em desktops. Em mobile ocupa 100% da largura disponível.      */}
+        <div className="flex flex-col gap-6 w-full max-w-[680px]">
 
           {/* Card que envolve o timer com a estilização pixel-art */}
-          <div className="pixel-card w-full lg:w-[420px] lg:flex-shrink-0">
+          <div className="pixel-card w-full">
             {/* PomodoroTimer é um Client Component ("use client") —
                 toda a lógica de useState/useEffect/intervalos fica lá */}
             <PomodoroTimer />
@@ -67,7 +66,7 @@ export default function Home() {
           {/* ── Seção explicativa do Método Pomodoro ───────────────────────
               Conteúdo estático — renderizado no servidor, sem JavaScript
               adicional no cliente. Ótimo para SEO.                        */}
-          <div className="pomodoro-info lg:flex-1">
+          <div className="pomodoro-info">
             <h2>O QUE É O MÉTODO POMODORO?</h2>
             <p>
               O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco
