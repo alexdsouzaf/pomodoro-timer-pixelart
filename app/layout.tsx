@@ -33,7 +33,9 @@ export default function RootLayout({
     <html lang="pt-BR" className="h-full">
       <head>
         {/*
-          Carregamento da fonte "Press Start 2P" (pixel art) via Google Fonts.
+          Carregamento da fonte "Pixelify Sans" (pixel art com suporte a
+          caracteres latinos estendidos, incluindo acentuação do português)
+          via Google Fonts.
 
           A sequência de três <link> é a forma otimizada recomendada pelo Google:
 
@@ -58,7 +60,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap"
           rel="stylesheet"
         />
       </head>

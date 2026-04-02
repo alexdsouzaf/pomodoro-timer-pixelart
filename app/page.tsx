@@ -48,38 +48,41 @@ export default function Home() {
       <main className="flex flex-col flex-1 items-center gap-6 px-4 py-6">
 
         {/* Título do aplicativo */}
-        <h1 className="text-center" style={{ fontSize: "0.7rem", letterSpacing: "0.08em", color: "#e05252" }}>
+        <h1 className="text-center" style={{ fontSize: "clamp(1rem, 2.5vw, 1.5rem)", letterSpacing: "0.08em", color: "#e05252" }}>
           🍅 POMODORO PIXEL
         </h1>
 
-        {/* Card que envolve o timer com a estilização pixel-art
-            max-w-[400px] limita a largura em telas grandes, mantendo
-            o layout mobile-first agradável em desktops também.        */}
-        <div className="pixel-card w-full max-w-[400px]">
-          {/* PomodoroTimer é um Client Component ("use client") —
-              toda a lógica de useState/useEffect/intervalos fica lá */}
-          <PomodoroTimer />
-        </div>
+        {/* Coluna central com largura generosa para aproveitar o espaço
+            em desktops. Em mobile ocupa 100% da largura disponível.      */}
+        <div className="flex flex-col gap-6 w-full max-w-[680px]">
 
-        {/* ── Seção explicativa do Método Pomodoro ───────────────────────
-            Conteúdo estático — renderizado no servidor, sem JavaScript
-            adicional no cliente. Ótimo para SEO.                        */}
-        <div className="pomodoro-info">
-          <h2>O QUE É O MÉTODO POMODORO?</h2>
-          <p>
-            O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco
-            Cirillo nos anos 1980. Ela usa intervalos de foco para aumentar a produtividade.
-          </p>
-          <ul className="pomodoro-steps">
-            <li>Escolha uma tarefa para realizar</li>
-            <li>Trabalhe com foco total por 25 minutos</li>
-            <li>Faça uma pausa curta de 5 minutos</li>
-            <li>A cada 4 ciclos, faça uma pausa longa</li>
-          </ul>
-          <p>
-            Repita o ciclo e acompanhe seu progresso. Com o tempo, sua concentração
-            e produtividade aumentam naturalmente!
-          </p>
+          {/* Card que envolve o timer com a estilização pixel-art */}
+          <div className="pixel-card w-full">
+            {/* PomodoroTimer é um Client Component ("use client") —
+                toda a lógica de useState/useEffect/intervalos fica lá */}
+            <PomodoroTimer />
+          </div>
+
+          {/* ── Seção explicativa do Método Pomodoro ───────────────────────
+              Conteúdo estático — renderizado no servidor, sem JavaScript
+              adicional no cliente. Ótimo para SEO.                        */}
+          <div className="pomodoro-info">
+            <h2>O QUE É O MÉTODO POMODORO?</h2>
+            <p>
+              O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco
+              Cirillo nos anos 1980. Ela usa intervalos de foco para aumentar a produtividade.
+            </p>
+            <ul className="pomodoro-steps">
+              <li>Escolha uma tarefa para realizar</li>
+              <li>Trabalhe com foco total por 25 minutos</li>
+              <li>Faça uma pausa curta de 5 minutos</li>
+              <li>A cada 4 ciclos, faça uma pausa longa</li>
+            </ul>
+            <p>
+              Repita o ciclo e acompanhe seu progresso. Com o tempo, sua concentração
+              e produtividade aumentam naturalmente!
+            </p>
+          </div>
         </div>
       </main>
 
