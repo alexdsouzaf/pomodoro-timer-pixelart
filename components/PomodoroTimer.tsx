@@ -1,0 +1,352 @@
+/**
+ * PomodoroTimer.tsx
+ *
+ * Componente principal do timer. Toda a lógica de estado do cronômetro
+ * fica aqui, mantendo app/page.tsx limpo e focado apenas em layout.
+ *
+ * "use client" é uma diretiva obrigatória do Next.js App Router para
+ * componentes que usam hooks (useState, useEffect, etc.) ou eventos do
+ * navegador (onClick, onChange…). Sem ela, o componente seria renderizado
+ * apenas no servidor e não teria interatividade.
+ */
+"use client";
+
+/**
+ * Imports do React:
+ * - useState   → armazena valores que, quando alterados, re-renderizam o componente
+ * - useEffect  → executa código como efeito colateral (ex.: iniciar/parar intervalo)
+ * - useRef     → guarda uma referência mutável sem causar re-render (ex.: ID do intervalo)
+ * - useCallback → memoiza funções para evitar re-criações desnecessárias a cada render
+ */
+import { useState, useEffect, useRef, useCallback } from "react";
+
+/**
+ * Tipos TypeScript para descrever os estados possíveis do timer.
+ * Usar tipos literais de string ("work" | "break") em vez de strings
+ * genéricas evita erros de digitação e torna o código auto-documentado.
+ */
+type TimerMode = "work" | "break";     // modo atual: foco ou descanso
+type TimerStatus = "idle" | "running" | "paused"; // estado atual do cronômetro
+
+/** Duração padrão do ciclo de foco (25 min é o padrão do método Pomodoro) */
+const DEFAULT_WORK_MINUTES = 25;
+/** Duração padrão do descanso curto (5 min) */
+const DEFAULT_BREAK_MINUTES = 5;
+
+export default function PomodoroTimer() {
+  /**
+   * === ESTADOS (useState) ===
+   *
+   * Cada chamada de useState retorna [valorAtual, funçãoParaAtualizar].
+   * Quando a função de atualização é chamada, o React re-renderiza o
+   * componente com o novo valor.
+   */
+
+  /** Indica se estamos no ciclo de foco ou descanso */
+  const [mode, setMode] = useState<TimerMode>("work");
+
+  /** Indica se o timer está parado, rodando ou pausado */
+  const [status, setStatus] = useState<TimerStatus>("idle");
+
+  /**
+   * workMinutes é fixo (25 min) — não precisa de estado porque o usuário
+   * não pode alterá-lo nesta versão. Usamos uma constante direta.
+   */
+  const workMinutes = DEFAULT_WORK_MINUTES;
+
+  /** Duração do descanso em minutos — pode ser alterada pelo usuário via modal */
+  const [breakMinutes, setBreakMinutes] = useState(DEFAULT_BREAK_MINUTES);
+
+  /** Segundos restantes no cronômetro — é o valor exibido na tela */
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_WORK_MINUTES * 60);
+
+  /** Controla a visibilidade do modal de configuração */
+  const [showConfig, setShowConfig] = useState(false);
+
+  /**
+   * Valor temporário do descanso enquanto o usuário edita no modal.
+   * Só é aplicado a breakMinutes quando o usuário clica em "SALVAR",
+   * permitindo cancelar sem efeito colateral.
+   */
+  const [configBreak, setConfigBreak] = useState(DEFAULT_BREAK_MINUTES);
+
+  /**
+   * useRef guarda o ID retornado por setInterval.
+   * Usamos ref em vez de state porque mudar o ID do intervalo não deve
+   * disparar uma re-renderização — é apenas uma referência interna.
+   */
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  /**
+   * === DERIVAÇÕES (valores calculados a partir do estado) ===
+   * Não precisam ser estado separado pois sempre dependem de outros estados.
+   */
+
+  /** Total de segundos do ciclo atual (para calcular o progresso do anel) */
+  const totalSeconds = mode === "work" ? workMinutes * 60 : breakMinutes * 60;
+
+  /**
+   * Progresso de 1.0 (início) até 0.0 (fim).
+   * Usado para animar o anel SVG: quando progress=1, o anel está cheio;
+   * quando progress=0, o anel está vazio.
+   */
+  const progress = secondsLeft / totalSeconds;
+
+  /**
+   * === FUNÇÃO DE TICK (useCallback) ===
+   *
+   * useCallback memoiza a função para que ela não seja re-criada a cada
+   * render. Isso é importante porque ela é usada como dependência do
+   * useEffect abaixo — sem memoização, o efeito reiniciaria a cada render.
+   *
+   * O padrão "setSecondsLeft(prev => ...)" (forma funcional) garante que
+   * sempre lemos o valor mais atualizado do estado, mesmo dentro do closure
+   * do intervalo que foi criado anteriormente.
+   */
+  const tick = useCallback(() => {
+    setSecondsLeft((prev) => {
+      if (prev <= 1) {
+        // Timer chegou a zero: para automaticamente
+        setStatus("idle");
+        return 0;
+      }
+      return prev - 1; // decrementa 1 segundo
+    });
+  }, []);
+
+  /**
+   * === EFEITO COLATERAL: gerenciar o intervalo (useEffect) ===
+   *
+   * useEffect executa após cada render em que as dependências [status, tick]
+   * mudaram. A função de limpeza (return () => ...) é chamada antes do
+   * próximo efeito ou quando o componente é desmontado, evitando vazamentos
+   * de memória (memory leaks) com intervalos orfãos.
+   */
+  useEffect(() => {
+    if (status === "running") {
+      // Inicia um intervalo que chama tick() a cada 1000ms (1 segundo)
+      intervalRef.current = setInterval(tick, 1000);
+    } else {
+      // Pausado ou idle: cancela o intervalo se ele existir
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    }
+    // Limpeza: garante que o intervalo seja cancelado ao desmontar o componente
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [status, tick]);
+
+  /**
+   * === HANDLERS (funções de evento) ===
+   * Cada handler atualiza o estado e o Next.js/React cuida do re-render.
+   */
+
+  /** Inicia o timer. Se já chegou a zero, reinicia os segundos antes de começar. */
+  const handleStart = () => {
+    if (secondsLeft === 0) {
+      setSecondsLeft(mode === "work" ? workMinutes * 60 : breakMinutes * 60);
+    }
+    setStatus("running");
+  };
+
+  /** Pausa o timer mantendo os segundos restantes */
+  const handlePause = () => setStatus("paused");
+
+  /** Reseta o timer para o valor inicial do modo atual */
+  const handleReset = () => {
+    setStatus("idle");
+    setSecondsLeft(mode === "work" ? workMinutes * 60 : breakMinutes * 60);
+  };
+
+  /** Muda para o modo descanso e reinicia o timer com o tempo de descanso */
+  const handleSwitchToBreak = () => {
+    setStatus("idle");
+    setMode("break");
+    setSecondsLeft(breakMinutes * 60);
+  };
+
+  /** Muda para o modo foco e reinicia o timer com o tempo de trabalho */
+  const handleSwitchToWork = () => {
+    setStatus("idle");
+    setMode("work");
+    setSecondsLeft(workMinutes * 60);
+  };
+
+  /**
+   * Salva a configuração de descanso.
+   * Math.max/min garantem que o valor fique entre 1 e 60 minutos,
+   * independentemente do que o usuário digitou no input.
+   */
+  const handleSaveConfig = () => {
+    const val = Math.max(1, Math.min(60, configBreak));
+    setBreakMinutes(val);       // aplica o novo tempo de descanso
+    setConfigBreak(val);        // sincroniza o valor exibido no modal
+    // Se estamos no modo descanso, atualiza o timer imediatamente
+    if (mode === "break") setSecondsLeft(val * 60);
+    setShowConfig(false);        // fecha o modal
+  };
+
+  /**
+   * === FORMATAÇÃO DO TEMPO ===
+   *
+   * Math.floor(secondsLeft / 60) → minutos inteiros
+   * secondsLeft % 60             → segundos restantes
+   * padStart(2, "0")             → garante dois dígitos (ex.: "05" em vez de "5")
+   */
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = secondsLeft % 60;
+  const timeStr = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+
+  /**
+   * === CÁLCULO DO ANEL SVG (stroke-dasharray / stroke-dashoffset) ===
+   *
+   * O anel é um <circle> SVG com raio 90px.
+   * Circunferência = 2 × π × raio ≈ 565px.
+   *
+   * stroke-dasharray define o comprimento total do traço tracejado.
+   * stroke-dashoffset define o deslocamento inicial do traço.
+   *
+   * Ao animar dashOffset de 0 (anel cheio) até circumference (anel vazio),
+   * criamos o efeito de "esvaziamento" do progresso.
+   * O SVG é rotacionado -90° para que o anel comece no topo (12h).
+   */
+  const circumference = 2 * Math.PI * 90;
+  const dashOffset = circumference * (1 - progress);
+
+  return (
+    <div className="flex flex-col items-center gap-6 w-full">
+      {/* Abas de modo: FOCO ou DESCANSO
+          A classe "active" é adicionada dinamicamente conforme o modo atual */}
+      <div className="flex gap-2 pixel-tabs">
+        <button
+          onClick={handleSwitchToWork}
+          className={`pixel-tab ${mode === "work" ? "active" : ""}`}
+        >
+          FOCO
+        </button>
+        <button
+          onClick={handleSwitchToBreak}
+          className={`pixel-tab ${mode === "break" ? "active" : ""}`}
+        >
+          DESCANSO
+        </button>
+      </div>
+
+      {/* Anel de progresso SVG + display do tempo
+          "relative" no container + "absolute" no texto centraliza o conteúdo
+          dentro do círculo */}
+      <div className="relative flex items-center justify-center">
+        <svg width="220" height="220" className="rotate-[-90deg]">
+          {/* Círculo de fundo (trilha cinza escura) */}
+          <circle
+            cx="110"
+            cy="110"
+            r="90"
+            fill="none"
+            stroke="#2d2d2d"
+            strokeWidth="12"
+          />
+          {/* Círculo animado de progresso
+              - stroke muda de cor conforme o modo (vermelho=foco, azul=descanso)
+              - strokeDashoffset é animado via CSS transition para suavizar o tick */}
+          <circle
+            cx="110"
+            cy="110"
+            r="90"
+            fill="none"
+            stroke={mode === "work" ? "#e05252" : "#52a8e0"}
+            strokeWidth="12"
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
+            strokeLinecap="square"
+            style={{ transition: "stroke-dashoffset 1s linear" }}
+          />
+        </svg>
+        {/* Texto centralizado sobre o anel */}
+        <div className="absolute flex flex-col items-center">
+          <span className="pixel-time">{timeStr}</span>
+          <span className="pixel-mode-label">
+            {mode === "work" ? "TRABALHO" : "DESCANSO"}
+          </span>
+        </div>
+      </div>
+
+      {/* Botões de controle
+          Renderização condicional: se o timer está rodando, mostra PAUSAR;
+          caso contrário, mostra INICIAR */}
+      <div className="flex flex-wrap justify-center gap-3">
+        {status !== "running" ? (
+          <button onClick={handleStart} className="pixel-btn pixel-btn-green">
+            ▶ INICIAR
+          </button>
+        ) : (
+          <button onClick={handlePause} className="pixel-btn pixel-btn-yellow">
+            ❚❚ PAUSAR
+          </button>
+        )}
+        <button onClick={handleReset} className="pixel-btn pixel-btn-gray">
+          ↺ RESET
+        </button>
+        <button
+          onClick={() => setShowConfig(true)}
+          className="pixel-btn pixel-btn-blue"
+        >
+          ⚙ CONFIG
+        </button>
+      </div>
+
+      {/* Modal de configuração
+          Renderizado condicionalmente com {showConfig && ...}.
+          Clicar no overlay (fundo escuro) fecha o modal.
+          e.stopPropagation() no painel interno impede que o clique
+          "borbulhe" até o overlay e feche o modal inadvertidamente. */}
+      {showConfig && (
+        <div className="pixel-modal-overlay" onClick={() => setShowConfig(false)}>
+          <div
+            className="pixel-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="pixel-modal-title">CONFIGURAR DESCANSO</h2>
+            <div className="flex flex-col items-center gap-4 mt-4">
+              <label className="pixel-label">Minutos de descanso:</label>
+              {/* Stepper: botões - e + alteram configBreak dentro dos limites 1–60 */}
+              <div className="flex items-center gap-3">
+                <button
+                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  onClick={() => setConfigBreak((v) => Math.max(1, v - 1))}
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={configBreak}
+                  onChange={(e) => setConfigBreak(Number(e.target.value))}
+                  className="pixel-input w-16 text-center"
+                />
+                <button
+                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  onClick={() => setConfigBreak((v) => Math.min(60, v + 1))}
+                >
+                  +
+                </button>
+              </div>
+              <div className="flex gap-3 mt-2">
+                <button onClick={handleSaveConfig} className="pixel-btn pixel-btn-green">
+                  SALVAR
+                </button>
+                <button
+                  onClick={() => setShowConfig(false)}
+                  className="pixel-btn pixel-btn-gray"
+                >
+                  CANCELAR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

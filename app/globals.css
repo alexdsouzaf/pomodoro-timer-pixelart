@@ -1,26 +1,348 @@
+/**
+ * globals.css  —  Estilos globais da aplicação
+ *
+ * Este arquivo é importado diretamente em app/layout.tsx e se aplica
+ * a todas as páginas. Usamos Tailwind CSS v4 e classes utilitárias
+ * personalizadas para o tema pixel art.
+ */
+
+/**
+ * @import "tailwindcss"
+ *
+ * Tailwind CSS v4 usa uma nova sintaxe de importação via PostCSS.
+ * Este import único substitui as três diretivas anteriores:
+ *   @tailwind base;
+ *   @tailwind components;
+ *   @tailwind utilities;
+ *
+ * O processador PostCSS (configurado em postcss.config.mjs) converte
+ * este import nas classes utilitárias geradas pelo Tailwind.
+ */
 @import "tailwindcss";
 
+/**
+ * Variáveis CSS globais (Custom Properties)
+ *
+ * Definidas em :root, ficam disponíveis em todo o documento.
+ * Usar variáveis facilita a manutenção do tema: para mudar a paleta de
+ * cores, basta alterar os valores aqui.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-dark: #1a1a2e;    /* fundo principal: azul escuro profundo */
+  --bg-card: #16213e;    /* fundo dos cards: azul escuro levemente mais claro */
+  --pixel-red: #e05252;  /* vermelho — cor do modo foco */
+  --pixel-blue: #52a8e0; /* azul — cor do modo descanso */
+  --pixel-green: #52e07c;/* verde — botão iniciar/salvar */
+  --pixel-yellow: #e0c452;/* amarelo — botão pausar */
+  --pixel-gray: #4a4a6a; /* cinza-roxo — botões neutros e aba inativa */
+  --text-main: #e0e0e0;  /* texto principal: quase branco */
+  --text-dim: #8888aa;   /* texto secundário: cinza-lavanda */
 }
 
+/**
+ * @theme inline
+ *
+ * Bloco exclusivo do Tailwind CSS v4. Permite registrar tokens de design
+ * (cores, fontes, espaçamentos…) diretamente no CSS, tornando-os
+ * disponíveis como classes Tailwind.
+ *
+ * Ex.: --color-background pode ser usada como classe bg-background.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-dark);
+  --color-foreground: var(--text-main);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/**
+ * Estilo base do <body>.
+ * A fonte "Press Start 2P" é a fonte pixel art principal.
+ * "Courier New" e monospace são fallbacks caso a web font não carregue.
+ */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: "Press Start 2P", "Courier New", monospace;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CLASSES UTILITÁRIAS PIXEL ART
+   Todas as classes abaixo seguem o padrão "pixel-*" para evitar conflito
+   com as classes do Tailwind.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * .pixel-border
+ * Borda sólida de 4px com sombra deslocada para simular profundidade pixel art.
+ * image-rendering: pixelated garante que imagens escaladas não sejam suavizadas.
+ */
+.pixel-border {
+  border: 4px solid #e0e0e0;
+  box-shadow: 4px 4px 0px #000000, inset -2px -2px 0px rgba(0,0,0,0.3);
+  image-rendering: pixelated;
+}
+
+/**
+ * .pixel-card
+ * Container principal dos componentes (timer, informações).
+ * A sombra dupla (4px e 8px) cria um efeito de elevação "8-bit".
+ */
+.pixel-card {
+  background: var(--bg-card);
+  border: 4px solid #333366;
+  box-shadow: 4px 4px 0px #000, 8px 8px 0px rgba(0,0,0,0.4);
+  padding: 1.5rem;
+}
+
+/**
+ * .pixel-time
+ * Estilo do display grande do cronômetro (ex.: "25:00").
+ * text-shadow cria o efeito de "brilho" e "contorno" característico
+ * dos jogos de 8-bit.
+ */
+.pixel-time {
+  font-family: "Press Start 2P", monospace;
+  font-size: 2.5rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0px #000, 0 0 12px rgba(224, 82, 82, 0.6);
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+}
+
+/**
+ * .pixel-mode-label
+ * Texto pequeno abaixo do timer indicando o modo atual ("TRABALHO" ou "DESCANSO").
+ */
+.pixel-mode-label {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  margin-top: 0.25rem;
+}
+
+/* ── Abas de modo (FOCO / DESCANSO) ──────────────────────────────────── */
+
+.pixel-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/**
+ * .pixel-tab
+ * Aba inativa: fundo cinza, texto apagado.
+ * transition suaviza a mudança de cor ao hover/ativação.
+ */
+.pixel-tab {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--pixel-gray);
+  color: var(--text-dim);
+  border: 3px solid #333;
+  box-shadow: 2px 2px 0px #000;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+  letter-spacing: 0.05em;
+}
+
+.pixel-tab:hover {
+  background: #5a5a8a;
+  color: #fff;
+}
+
+/**
+ * .pixel-tab.active
+ * Aba selecionada: fundo vermelho (cor do foco), borda branca e brilho.
+ * A classe "active" é adicionada dinamicamente pelo componente React.
+ */
+.pixel-tab.active {
+  background: var(--pixel-red);
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 2px 2px 0px #000, 0 0 8px rgba(224, 82, 82, 0.5);
+}
+
+/* ── Botões ───────────────────────────────────────────────────────────── */
+
+/**
+ * .pixel-btn
+ * Estilo base compartilhado por todos os botões.
+ * O efeito :active simula o "pressionar" do botão movendo-o 2px
+ * e reduzindo a sombra — feedback visual imediato para o usuário.
+ */
+.pixel-btn {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  padding: 0.6rem 1rem;
+  border: 3px solid rgba(255,255,255,0.2);
+  box-shadow: 3px 3px 0px #000;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: transform 0.05s, box-shadow 0.05s;
+  white-space: nowrap;
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px); /* move o botão para simular pressão */
+  box-shadow: 1px 1px 0px #000;   /* reduz a sombra ao pressionar */
+}
+
+/* Variantes de cor dos botões */
+.pixel-btn-green  { background: var(--pixel-green);  color: #000; border-color: #2aaa50; }
+.pixel-btn-yellow { background: var(--pixel-yellow); color: #000; border-color: #b09020; }
+.pixel-btn-gray   { background: var(--pixel-gray);   color: #fff; border-color: #333;    }
+.pixel-btn-blue   { background: var(--pixel-blue);   color: #000; border-color: #2a78b0; }
+.pixel-btn-red    { background: var(--pixel-red);    color: #fff; border-color: #aa2222; }
+
+/* ── Modal de configuração ────────────────────────────────────────────── */
+
+/**
+ * .pixel-modal-overlay
+ * Fundo semi-transparente que cobre toda a tela quando o modal está aberto.
+ * position: fixed + inset: 0 garante que cubra a viewport inteira,
+ * mesmo com scroll na página.
+ * z-index: 100 coloca o modal acima de todos os outros elementos.
+ */
+.pixel-modal-overlay {
+  position: fixed;
+  inset: 0; /* equivale a top:0; right:0; bottom:0; left:0 */
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+}
+
+/**
+ * .pixel-modal
+ * Painel central do modal com borda azul e sombra profunda.
+ * max-width: 320px garante que não fique largo demais em telas grandes.
+ */
+.pixel-modal {
+  background: var(--bg-card);
+  border: 4px solid #52a8e0;
+  box-shadow: 6px 6px 0px #000;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 320px;
+}
+
+.pixel-modal-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.65rem;
+  color: var(--pixel-blue);
+  text-align: center;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid #333366;
+  padding-bottom: 0.75rem;
+}
+
+/* Label e input do modal */
+.pixel-label {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+/**
+ * .pixel-input
+ * Campo de entrada numérico com aparência pixel art.
+ * inset box-shadow simula o campo "afundado" na tela.
+ * outline: none remove o foco padrão do navegador;
+ * o foco customizado é definido em :focus abaixo.
+ */
+.pixel-input {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.9rem;
+  background: #0d0d1a;
+  color: #fff;
+  border: 3px solid #333366;
+  box-shadow: inset 2px 2px 0px #000;
+  padding: 0.4rem 0.5rem;
+  outline: none;
+}
+
+.pixel-input:focus {
+  border-color: var(--pixel-blue); /* destaque azul ao focar */
+}
+
+/* ── Banners de anúncio (AdSense) ─────────────────────────────────────── */
+
+/**
+ * .ad-banner
+ * Placeholder visual para onde os banners do Google AdSense serão inseridos.
+ * A borda tracejada (dashed) identifica visualmente que é um espaço reservado.
+ * Quando o AdSense for ativado, o <ins> do Google substituirá o conteúdo,
+ * e esta classe pode ser mantida para garantir as dimensões do container.
+ */
+.ad-banner {
+  background: #0d0d1a;
+  border: 2px dashed #333366;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 0.45rem;
+  font-family: "Press Start 2P", monospace;
+  letter-spacing: 0.05em;
+}
+
+/* ── Seção informativa sobre o Método Pomodoro ────────────────────────── */
+
+/**
+ * .pomodoro-info
+ * Card de conteúdo estático explicando o método.
+ * max-width: 400px alinha com a largura do timer card.
+ */
+.pomodoro-info {
+  background: var(--bg-card);
+  border: 3px solid #333366;
+  box-shadow: 4px 4px 0px #000;
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 400px;
+}
+
+.pomodoro-info h2 {
+  font-size: 0.65rem;
+  color: var(--pixel-red);
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.pomodoro-info p {
+  font-size: 0.45rem;
+  color: var(--text-dim);
+  line-height: 2;       /* espaçamento entre linhas para legibilidade */
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.03em;
+}
+
+/**
+ * .pomodoro-steps
+ * Lista de passos sem marcadores nativos (list-style: none).
+ * O marcador "▶" é adicionado via ::before para manter consistência
+ * visual com o tema pixel art.
+ */
+.pomodoro-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.pomodoro-steps li {
+  font-size: 0.45rem;
+  color: var(--text-main);
+  line-height: 2.2;
+  letter-spacing: 0.03em;
+  padding-left: 0.75rem;
+}
+
+/* Pseudo-elemento que insere o ícone verde "▶" antes de cada passo */
+.pomodoro-steps li::before {
+  content: "▶ ";
+  color: var(--pixel-green);
+}
+
