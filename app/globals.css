@@ -108,6 +108,10 @@ body {
   line-height: 1.2;
 }
 
+@media (min-width: 768px) {
+  .pixel-time { font-size: 3.2rem; }
+}
+
 /**
  * .pixel-mode-label
  * Texto pequeno abaixo do timer indicando o modo atual ("TRABALHO" ou "DESCANSO").
@@ -118,6 +122,10 @@ body {
   color: var(--text-dim);
   letter-spacing: 0.1em;
   margin-top: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .pixel-mode-label { font-size: 0.65rem; }
 }
 
 /* ── Abas de modo (FOCO / DESCANSO) ──────────────────────────────────── */
@@ -143,6 +151,10 @@ body {
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
   letter-spacing: 0.05em;
+}
+
+@media (min-width: 768px) {
+  .pixel-tab { font-size: 0.65rem; padding: 0.6rem 1.25rem; }
 }
 
 .pixel-tab:hover {
@@ -180,6 +192,10 @@ body {
   letter-spacing: 0.05em;
   transition: transform 0.05s, box-shadow 0.05s;
   white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .pixel-btn { font-size: 0.7rem; padding: 0.7rem 1.25rem; }
 }
 
 .pixel-btn:active {
@@ -238,12 +254,20 @@ body {
   padding-bottom: 0.75rem;
 }
 
+@media (min-width: 768px) {
+  .pixel-modal-title { font-size: 0.85rem; }
+}
+
 /* Label e input do modal */
 .pixel-label {
   font-family: "Press Start 2P", monospace;
   font-size: 0.5rem;
   color: var(--text-dim);
   letter-spacing: 0.05em;
+}
+
+@media (min-width: 768px) {
+  .pixel-label { font-size: 0.65rem; }
 }
 
 /**
@@ -294,7 +318,6 @@ body {
 /**
  * .pomodoro-info
  * Card de conteúdo estático explicando o método.
- * max-width: 400px alinha com a largura do timer card.
  */
 .pomodoro-info {
   background: var(--bg-card);
@@ -305,11 +328,19 @@ body {
   max-width: 400px;
 }
 
+@media (min-width: 1024px) {
+  .pomodoro-info { max-width: none; }
+}
+
 .pomodoro-info h2 {
   font-size: 0.65rem;
   color: var(--pixel-red);
   margin-bottom: 0.75rem;
   letter-spacing: 0.05em;
+}
+
+@media (min-width: 768px) {
+  .pomodoro-info h2 { font-size: 0.85rem; }
 }
 
 .pomodoro-info p {
@@ -318,6 +349,10 @@ body {
   line-height: 2;       /* espaçamento entre linhas para legibilidade */
   margin-bottom: 0.5rem;
   letter-spacing: 0.03em;
+}
+
+@media (min-width: 768px) {
+  .pomodoro-info p { font-size: 0.6rem; }
 }
 
 /**
@@ -338,6 +373,10 @@ body {
   line-height: 2.2;
   letter-spacing: 0.03em;
   padding-left: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .pomodoro-steps li { font-size: 0.6rem; }
 }
 
 /* Pseudo-elemento que insere o ícone verde "▶" antes de cada passo */
