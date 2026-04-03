@@ -55,14 +55,14 @@
 
 /**
  * Estilo base do <body>.
- * A fonte "Pixelify Sans" é a fonte pixel art principal, com suporte
+ * A fonte "Jersey 10" é a fonte pixel art principal, com suporte
  * a caracteres latinos estendidos (incluindo acentuação do português).
  * "Courier New" e monospace são fallbacks caso a web font não carregue.
  */
 body {
   background: var(--bg-dark);
   color: var(--text-main);
-  font-family: "Pixelify Sans", "Courier New", monospace;
+  font-family: "Jersey 10", "Courier New", monospace;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -101,7 +101,7 @@ body {
  * dos jogos de 8-bit.
  */
 .pixel-time {
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   font-size: 3rem;
   color: #ffffff;
   text-shadow: 2px 2px 0px #000, 0 0 12px rgba(224, 82, 82, 0.6);
@@ -118,7 +118,7 @@ body {
  * Texto pequeno abaixo do timer indicando o modo atual ("TRABALHO" ou "DESCANSO").
  */
 .pixel-mode-label {
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   font-size: 0.9rem;
   color: var(--text-dim);
   letter-spacing: 0.1em;
@@ -142,7 +142,7 @@ body {
  * transition suaviza a mudança de cor ao hover/ativação.
  */
 .pixel-tab {
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   font-size: 0.9rem;
   padding: 0.5rem 1rem;
   background: var(--pixel-gray);
@@ -184,7 +184,7 @@ body {
  * e reduzindo a sombra — feedback visual imediato para o usuário.
  */
 .pixel-btn {
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   font-size: 0.9rem;
   padding: 0.6rem 1.1rem;
   border: 3px solid rgba(255,255,255,0.2);
@@ -246,7 +246,7 @@ body {
 }
 
 .pixel-modal-title {
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   font-size: 1rem;
   color: var(--pixel-blue);
   text-align: center;
@@ -261,7 +261,7 @@ body {
 
 /* Label e input do modal */
 .pixel-label {
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   font-size: 0.9rem;
   color: var(--text-dim);
   letter-spacing: 0.05em;
@@ -279,7 +279,7 @@ body {
  * o foco customizado é definido em :focus abaixo.
  */
 .pixel-input {
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   font-size: 1rem;
   background: #0d0d1a;
   color: #fff;
@@ -310,7 +310,7 @@ body {
   justify-content: center;
   color: var(--text-dim);
   font-size: 0.7rem;
-  font-family: "Pixelify Sans", monospace;
+  font-family: "Jersey 10", monospace;
   letter-spacing: 0.05em;
 }
 

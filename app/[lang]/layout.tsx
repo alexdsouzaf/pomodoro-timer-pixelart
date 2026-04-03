@@ -115,7 +115,7 @@ export default async function LocaleLayout({
     <html lang={resolvedLang === "pt" ? "pt-BR" : "en"} className="h-full">
       <head>
         {/*
-          Carregamento otimizado da fonte "Pixelify Sans" (Google Fonts).
+          Carregamento otimizado da fonte "Jersey 10" (Google Fonts).
           preconnect abre a conexão TCP/TLS antecipadamente, reduzindo a
           latência quando o navegador solicitar o arquivo da fonte.
           crossOrigin="anonymous" é obrigatório para CORS no domínio gstatic.com.
@@ -128,7 +128,7 @@ export default async function LocaleLayout({
         />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Jersey+10:wght@400;700&display=swap"
           rel="stylesheet"
         />
       </head>
