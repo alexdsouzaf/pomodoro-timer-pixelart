@@ -28,6 +28,7 @@ import PomodoroTimer from "./PomodoroTimer";
 import type { TimerDict } from "./PomodoroTimer";
 import TodoList from "./TodoList";
 import type { TodoDict } from "./TodoList";
+import { TodoProvider } from "../contexts/TodoContext";
 
 interface PomodoroAppProps {
   /** Textos localizados para o timer */
@@ -48,7 +49,7 @@ export default function PomodoroApp({ timerDict, todoDict }: PomodoroAppProps) {
   const [workMinutes, setWorkMinutes] = useState(DEFAULT_WORK_MINUTES);
 
   return (
-    <>
+    <TodoProvider>
       {/* Card do timer com estilização pixel-art */}
       <div className="pixel-card w-full">
         {/*
@@ -69,6 +70,6 @@ export default function PomodoroApp({ timerDict, todoDict }: PomodoroAppProps) {
         */}
         <TodoList dict={todoDict} workMinutes={workMinutes} />
       </div>
-    </>
+    </TodoProvider>
   );
 }

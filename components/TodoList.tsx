@@ -26,19 +26,8 @@
 "use client";
 
 import { useState, useRef } from "react";
-
-/**
- * Estrutura de uma tarefa individual.
- * O campo `id` é gerado no cliente com `generateId()` para garantir
- * unicidade mesmo que o usuário adicione várias tarefas rapidamente.
- */
-type Task = {
-  id: string;
-  title: string;
-  completed: boolean;
-  /** Número estimado de pomodoros necessários para completar a tarefa (mín 1, máx 20) */
-  pomodoroEstimate: number;
-};
+import type { Task } from "../lib/types";
+import { useTodo } from "../contexts/TodoContext";
 
 /**
  * Traduções necessárias para o componente.
@@ -109,17 +98,17 @@ function formatEstimate(
     : `${hours}${hourUnit}`;
 }
 
-/**
- * Gera um ID único para cada tarefa usando timestamp + string aleatória.
- * Não usa `crypto.randomUUID()` para compatibilidade máxima com navegadores.
- */
-function generateId(): string {
-  return `task-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
 export default function TodoList({ dict, workMinutes }: TodoListProps) {
-  /** Lista de todas as tarefas (pendentes e concluídas) */
-  const [tasks, setTasks] = useState<Task[]>([]);
+  /** Tarefas e operações CRUD vêm do TodoContext (persistidas no localStorage) */
+  const {
+    tasks,
+    addTask,
+    toggleComplete,
+    deleteTask,
+    saveEdit,
+    changeEstimate,
+    clearCompleted,
+  } = useTodo();
 
   /** Valor digitado no campo "nova tarefa" */
   const [newTitle, setNewTitle] = useState("");
@@ -140,12 +129,7 @@ export default function TodoList({ dict, workMinutes }: TodoListProps) {
 
   /** Adiciona uma nova tarefa com 1 pomodoro de estimativa padrão */
   const handleAddTask = () => {
-    const trimmed = newTitle.trim();
-    if (!trimmed) return;
-    setTasks((prev) => [
-      ...prev,
-      { id: generateId(), title: trimmed, completed: false, pomodoroEstimate: 1 },
-    ]);
+    addTask(newTitle);
     setNewTitle("");
     inputRef.current?.focus();
   };
@@ -157,18 +141,14 @@ export default function TodoList({ dict, workMinutes }: TodoListProps) {
 
   /** Alterna o estado de conclusão de uma tarefa */
   const handleToggleComplete = (id: string) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
-    );
+    toggleComplete(id);
     // Se a tarefa sendo editada for marcada como concluída, cancela a edição
     if (editingId === id) setEditingId(null);
   };
 
   /** Remove uma tarefa permanentemente */
   const handleDelete = (id: string) => {
-    setTasks((prev) => prev.filter((task) => task.id !== id));
+    deleteTask(id);
     if (editingId === id) setEditingId(null);
   };
 
@@ -184,9 +164,7 @@ export default function TodoList({ dict, workMinutes }: TodoListProps) {
   const handleSaveEdit = (id: string) => {
     const trimmed = editingTitle.trim();
     if (!trimmed) return;
-    setTasks((prev) =>
-      prev.map((task) => (task.id === id ? { ...task, title: trimmed } : task))
-    );
+    saveEdit(id, trimmed);
     setEditingId(null);
   };
 
@@ -199,24 +177,11 @@ export default function TodoList({ dict, workMinutes }: TodoListProps) {
    * Os limites [1, 20] impedem valores inválidos.
    */
   const handleEstimateChange = (id: string, delta: number) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              pomodoroEstimate: Math.max(
-                1,
-                Math.min(20, task.pomodoroEstimate + delta)
-              ),
-            }
-          : task
-      )
-    );
+    changeEstimate(id, delta);
   };
 
   /** Remove todas as tarefas concluídas de uma só vez */
-  const handleClearCompleted = () =>
-    setTasks((prev) => prev.filter((task) => !task.completed));
+  const handleClearCompleted = () => clearCompleted();
 
   /* ── Valores derivados ─────────────────────────────────────────────────── */
 
