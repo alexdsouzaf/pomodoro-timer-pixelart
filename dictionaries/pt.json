@@ -59,7 +59,8 @@
     "checkUndo": "Desmarcar tarefa",
     "estimateDecrease": "Diminuir estimativa",
     "estimateIncrease": "Aumentar estimativa",
-    "editInputLabel": "Editar título da tarefa"
+    "editInputLabel": "Editar título da tarefa",
+    "estimateTooltip": "Tempo estimado para conclusão"
   },
   "langSwitcher": {
     "label": "EN"

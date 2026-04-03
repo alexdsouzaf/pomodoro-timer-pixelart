@@ -479,13 +479,13 @@ body {
 
 .todo-title {
   font-family: "Jersey 10", monospace;
-  font-size: 1rem;
+  font-size: 1.15rem;
   color: var(--pixel-blue);
   letter-spacing: 0.05em;
 }
 
 @media (min-width: 768px) {
-  .todo-title { font-size: 1.2rem; }
+  .todo-title { font-size: 1.4rem; }
 }
 
 /**
@@ -494,7 +494,7 @@ body {
  */
 .todo-summary {
   font-family: "Jersey 10", monospace;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   color: var(--text-dim);
   letter-spacing: 0.03em;
 }
@@ -529,7 +529,7 @@ body {
  */
 .todo-empty {
   font-family: "Jersey 10", monospace;
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: var(--text-dim);
   text-align: center;
   padding: 1.25rem 0;
@@ -627,7 +627,7 @@ body {
  */
 .todo-item-title {
   font-family: "Jersey 10", monospace;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   color: var(--text-main);
   letter-spacing: 0.02em;
   flex: 1;
@@ -638,7 +638,7 @@ body {
 }
 
 @media (min-width: 768px) {
-  .todo-item-title { font-size: 1rem; }
+  .todo-item-title { font-size: 1.2rem; }
 }
 
 /**
@@ -658,7 +658,7 @@ body {
 .todo-edit-input {
   flex: 1;
   min-width: 0;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   padding: 0.2rem 0.4rem;
 }
 
@@ -666,31 +666,49 @@ body {
 
 /**
  * .todo-estimate
- * Linha de estimativa: [-] [N] [+] 🍅 (tempo)
+ * Linha de estimativa: "Estimativa:" [-] [N] [+] 🍅 (tempo)
  * padding-left alinha com o título acima (checkbox 1.25rem + gap 0.45rem).
  */
 .todo-estimate {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.4rem;
   padding-left: calc(1.25rem + 0.45rem);
   flex-wrap: wrap;
 }
 
 /**
+ * .todo-estimate-label
+ * Label visível "Estimativa:" exibido antes do spinner.
+ * Cor apagada para não competir com o número de pomodoros.
+ */
+.todo-estimate-label {
+  font-family: "Jersey 10", monospace;
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  letter-spacing: 0.03em;
+  margin-right: 0.1rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .todo-estimate-label { font-size: 1.05rem; }
+}
+
+/**
  * .todo-estimate-btn
  * Botões de incremento/decremento do spinner de pomodoros.
- * Quadrados de 1.4rem com aparência de tecla pixel art.
+ * Quadrados de 1.6rem com aparência de tecla pixel art.
  */
 .todo-estimate-btn {
-  width: 1.4rem;
-  height: 1.4rem;
-  min-width: 1.4rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  min-width: 1.6rem;
   background: var(--pixel-gray);
   border: 2px solid #333;
   color: #fff;
   font-family: "Jersey 10", monospace;
-  font-size: 1rem;
+  font-size: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -718,9 +736,9 @@ body {
  */
 .todo-estimate-num {
   font-family: "Jersey 10", monospace;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   color: var(--pixel-red);
-  min-width: 1.4rem;
+  min-width: 1.6rem;
   text-align: center;
   letter-spacing: 0.03em;
 }
@@ -730,7 +748,7 @@ body {
  * Ícone 🍅 ao lado do spinner para contextualizar visualmente a estimativa.
  */
 .todo-estimate-icon {
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   line-height: 1;
 }
 
@@ -741,7 +759,7 @@ body {
  */
 .todo-estimate-time {
   font-family: "Jersey 10", monospace;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   color: var(--text-dim);
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -764,17 +782,17 @@ body {
 /**
  * .todo-action-btn
  * Estilo base dos botões de ação (editar, salvar, cancelar, excluir).
- * Quadrados pequenos (1.6rem) no estilo pixel art.
+ * Quadrados maiores (1.9rem) no estilo pixel art.
  */
 .todo-action-btn {
-  width: 1.6rem;
-  height: 1.6rem;
-  min-width: 1.6rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  min-width: 1.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: "Jersey 10", monospace;
-  font-size: 0.85rem;
+  font-size: 1rem;
   cursor: pointer;
   border: 2px solid #333;
   background: var(--pixel-gray);
@@ -820,11 +838,11 @@ body {
  * Só é renderizado quando há tarefas concluídas.
  */
 .todo-clear-btn {
-  font-size: 0.8rem;
-  padding: 0.35rem 0.75rem;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.9rem;
 }
 
 @media (min-width: 768px) {
-  .todo-clear-btn { font-size: 0.9rem; }
+  .todo-clear-btn { font-size: 1.05rem; }
 }
 

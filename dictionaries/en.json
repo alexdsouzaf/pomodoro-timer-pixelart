@@ -59,7 +59,8 @@
     "checkUndo": "Unmark task",
     "estimateDecrease": "Decrease estimate",
     "estimateIncrease": "Increase estimate",
-    "editInputLabel": "Edit task title"
+    "editInputLabel": "Edit task title",
+    "estimateTooltip": "Estimated time to completion"
   },
   "langSwitcher": {
     "label": "PT"

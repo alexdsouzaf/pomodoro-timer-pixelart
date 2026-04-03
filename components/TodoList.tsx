@@ -71,6 +71,8 @@ export interface TodoDict {
   estimateIncrease: string;
   /** Texto para o aria-label do campo de edição inline */
   editInputLabel: string;
+  /** Tooltip (title) exibido ao passar o mouse na linha de estimativa */
+  estimateTooltip: string;
 }
 
 interface TodoListProps {
@@ -351,9 +353,17 @@ export default function TodoList({ dict, workMinutes }: TodoListProps) {
               </div>
 
               {/* ── Estimativa de pomodoros ─────────────────────────────────
-                  Spinner (- [N] +) + ícone 🍅 + tempo estimado em parênteses.
+                  Label "Estimativa" + Spinner (- [N] +) + ícone 🍅 + tempo estimado.
+                  O title no container exibe o tooltip "Tempo estimado para conclusão".
                   O tempo é recalculado automaticamente quando workMinutes muda. */}
-              <div className="todo-estimate" aria-label={dict.estimateLabel}>
+              <div
+                className="todo-estimate"
+                aria-label={dict.estimateLabel}
+                title={dict.estimateTooltip}
+              >
+                {/* Label visível "Estimativa" */}
+                <span className="todo-estimate-label">{dict.estimateLabel}</span>
+
                 {/* Botão decrementar */}
                 <button
                   className="todo-estimate-btn"
