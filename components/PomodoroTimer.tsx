@@ -273,7 +273,7 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
    * setMode/setSecondsLeft diretamente no corpo do tick (sem usar o padrão
    * de updater, que impediria chamar setSecondsLeft dentro de si mesmo).
    */
-  const secondsLeftRef = useRef(DEFAULT_WORK_MINUTES * 60);
+  const secondsLeftRef = useRef(secondsLeft);
   useEffect(() => {
     secondsLeftRef.current = secondsLeft;
   }, [secondsLeft]);
@@ -282,7 +282,7 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
    * breakMinutesRef espelha `breakMinutes` para que o tick possa inicializar
    * o descanso curto com o tempo correto ao trocar de modo automaticamente.
    */
-  const breakMinutesRef = useRef(DEFAULT_BREAK_MINUTES);
+  const breakMinutesRef = useRef(breakMinutes);
   useEffect(() => {
     breakMinutesRef.current = breakMinutes;
   }, [breakMinutes]);
