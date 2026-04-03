@@ -383,7 +383,7 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
               <label className="pixel-label">{dict.workMinutes}</label>
               <div className="flex items-center gap-3">
                 <button
-                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  className="pixel-btn pixel-btn-gray pixel-btn-stepper px-3 py-2"
                   onClick={() => setConfigWork((v) => Math.max(1, v - 1))}
                 >
                   -
@@ -397,7 +397,7 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
                   className="pixel-input w-16 text-center"
                 />
                 <button
-                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  className="pixel-btn pixel-btn-gray pixel-btn-stepper px-3 py-2"
                   onClick={() => setConfigWork((v) => Math.min(120, v + 1))}
                 >
                   +
@@ -408,7 +408,7 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
               <label className="pixel-label">{dict.breakMinutes}</label>
               <div className="flex items-center gap-3">
                 <button
-                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  className="pixel-btn pixel-btn-gray pixel-btn-stepper px-3 py-2"
                   onClick={() => setConfigBreak((v) => Math.max(1, v - 1))}
                 >
                   -
@@ -422,18 +422,18 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
                   className="pixel-input w-16 text-center"
                 />
                 <button
-                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  className="pixel-btn pixel-btn-gray pixel-btn-stepper px-3 py-2"
                   onClick={() => setConfigBreak((v) => Math.min(60, v + 1))}
                 >
                   +
                 </button>
               </div>
 
-              {/* Configuração do tempo de pausa longa */}
+              {/* Configuração do tempo de descanso longo */}
               <label className="pixel-label">{dict.longBreakMinutes}</label>
               <div className="flex items-center gap-3">
                 <button
-                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  className="pixel-btn pixel-btn-gray pixel-btn-stepper px-3 py-2"
                   onClick={() => setConfigLongBreak((v) => Math.max(1, v - 1))}
                 >
                   -
@@ -447,7 +447,7 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
                   className="pixel-input w-16 text-center"
                 />
                 <button
-                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  className="pixel-btn pixel-btn-gray pixel-btn-stepper px-3 py-2"
                   onClick={() => setConfigLongBreak((v) => Math.min(60, v + 1))}
                 >
                   +

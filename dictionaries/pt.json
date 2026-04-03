@@ -22,10 +22,10 @@
   "timer": {
     "focusTab": "FOCO",
     "breakTab": "DESCANSO",
-    "longBreakTab": "PAUSA LONGA",
+    "longBreakTab": "DESCANSO LONGO",
     "workLabel": "TRABALHO",
     "breakLabel": "DESCANSO",
-    "longBreakLabel": "PAUSA LONGA",
+    "longBreakLabel": "DESCANSO LONGO",
     "start": "▶ INICIAR",
     "pause": "❚❚ PAUSAR",
     "reset": "↺ RESET",
@@ -33,7 +33,7 @@
     "configTitle": "CONFIGURAÇÕES",
     "workMinutes": "Minutos de foco:",
     "breakMinutes": "Minutos de descanso:",
-    "longBreakMinutes": "Minutos de pausa longa:",
+    "longBreakMinutes": "Minutos de descanso longo:",
     "save": "SALVAR",
     "cancel": "CANCELAR"
   },
