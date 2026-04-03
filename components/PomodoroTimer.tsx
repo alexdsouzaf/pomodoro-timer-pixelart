@@ -38,7 +38,7 @@ const DEFAULT_LONG_BREAK_MINUTES = 15;
 const POMODOROS_BEFORE_LONG_BREAK = 4;
 
 /** Translations passed down from the server page component. */
-interface TimerDict {
+export interface TimerDict {
   focusTab: string;
   breakTab: string;
   longBreakTab: string;
@@ -59,7 +59,17 @@ interface TimerDict {
   cancel: string;
 }
 
-export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
+interface PomodoroTimerProps {
+  dict: TimerDict;
+  /**
+   * Callback opcional chamado sempre que o usuário salva uma nova duração
+   * de foco via modal de configuração. Permite que componentes pai (ex.:
+   * PomodoroApp) sincronizem a duração do pomodoro com o TodoList.
+   */
+  onWorkMinutesChange?: (minutes: number) => void;
+}
+
+export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTimerProps) {
   /**
    * === ESTADOS (useState) ===
    *
@@ -262,6 +272,9 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
     if (mode === "work") setSecondsLeft(work * 60);
     else if (mode === "break") setSecondsLeft(brk * 60);
     else if (mode === "long-break") setSecondsLeft(lng * 60);
+    // Notifica o componente pai sobre a nova duração de foco,
+    // permitindo que o TodoList atualize as estimativas de tempo.
+    if (onWorkMinutesChange) onWorkMinutesChange(work);
     setShowConfig(false); // fecha o modal
   };
 

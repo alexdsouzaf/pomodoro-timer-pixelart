@@ -39,6 +39,28 @@
     "save": "SAVE",
     "cancel": "CANCEL"
   },
+  "todo": {
+    "title": "TASKS",
+    "addPlaceholder": "Add a new task...",
+    "addButton": "+ ADD",
+    "noTasks": "No tasks yet. Add your first task above.",
+    "estimateLabel": "Estimate:",
+    "deleteTitle": "Delete task",
+    "editTitle": "Edit task",
+    "saveTitle": "Save edit",
+    "cancelTitle": "Cancel edit",
+    "clearCompleted": "Clear completed",
+    "pomodoroUnit": "pomodoro(s)",
+    "minuteUnit": "min",
+    "hourUnit": "h",
+    "tasksDone": "completed",
+    "tasksOf": "of",
+    "checkComplete": "Mark as complete",
+    "checkUndo": "Unmark task",
+    "estimateDecrease": "Decrease estimate",
+    "estimateIncrease": "Increase estimate",
+    "editInputLabel": "Edit task title"
+  },
   "langSwitcher": {
     "label": "PT"
   }

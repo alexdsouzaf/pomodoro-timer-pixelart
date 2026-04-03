@@ -27,7 +27,7 @@
  */
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "./dictionaries";
-import PomodoroTimer from "@/components/PomodoroTimer";
+import PomodoroApp from "@/components/PomodoroApp";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -73,16 +73,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         {/* Coluna central com largura máxima para desktops */}
         <div className="flex flex-col gap-6 w-full max-w-[680px]">
 
-          {/* Card do timer com estilização pixel-art */}
-          <div className="pixel-card w-full">
-            {/*
-              PomodoroTimer é um Client Component ("use client") pois usa
-              useState/useEffect para controlar o cronômetro. Recebe `dict.timer`
-              com todos os textos dos botões e labels — não tem strings em PT/EN
-              hardcoded dentro do componente.
-            */}
-            <PomodoroTimer dict={dict.timer} />
-          </div>
+          {/*
+            PomodoroApp é um Client Component wrapper que contém:
+              1. O card do timer (PomodoroTimer)
+              2. O card da lista de tarefas (TodoList)
+            O wrapper eleva o estado `workMinutes` para que ambos os
+            componentes compartilhem a duração de foco configurada.
+          */}
+          <PomodoroApp
+            timerDict={dict.timer}
+            todoDict={dict.todo}
+          />
 
           {/* ── Seção explicativa do Método Pomodoro ───────────────────────
               Conteúdo estático renderizado no servidor. Textos longos visíveis
