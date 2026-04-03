@@ -25,26 +25,32 @@ import { useState, useEffect, useRef, useCallback } from "react";
  * Usar tipos literais de string ("work" | "break") em vez de strings
  * genéricas evita erros de digitação e torna o código auto-documentado.
  */
-type TimerMode = "work" | "break";     // modo atual: foco ou descanso
+type TimerMode = "work" | "break" | "long-break"; // modo atual: foco, descanso ou pausa longa
 type TimerStatus = "idle" | "running" | "paused"; // estado atual do cronômetro
 
 /** Duração padrão do ciclo de foco (25 min é o padrão do método Pomodoro) */
 const DEFAULT_WORK_MINUTES = 25;
 /** Duração padrão do descanso curto (5 min) */
 const DEFAULT_BREAK_MINUTES = 5;
+/** Duração padrão da pausa longa (15 min) */
+const DEFAULT_LONG_BREAK_MINUTES = 15;
 
 /** Translations passed down from the server page component. */
 interface TimerDict {
   focusTab: string;
   breakTab: string;
+  longBreakTab: string;
   workLabel: string;
   breakLabel: string;
+  longBreakLabel: string;
   start: string;
   pause: string;
   reset: string;
   config: string;
   configTitle: string;
+  workMinutes: string;
   breakMinutes: string;
+  longBreakMinutes: string;
   save: string;
   cancel: string;
 }
@@ -65,13 +71,15 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
   const [status, setStatus] = useState<TimerStatus>("idle");
 
   /**
-   * workMinutes é fixo (25 min) — não precisa de estado porque o usuário
-   * não pode alterá-lo nesta versão. Usamos uma constante direta.
+   * workMinutes agora é configurável pelo usuário via modal.
    */
-  const workMinutes = DEFAULT_WORK_MINUTES;
+  const [workMinutes, setWorkMinutes] = useState(DEFAULT_WORK_MINUTES);
 
-  /** Duração do descanso em minutos — pode ser alterada pelo usuário via modal */
+  /** Duração do descanso curto em minutos — pode ser alterada pelo usuário via modal */
   const [breakMinutes, setBreakMinutes] = useState(DEFAULT_BREAK_MINUTES);
+
+  /** Duração da pausa longa em minutos — pode ser alterada pelo usuário via modal */
+  const [longBreakMinutes, setLongBreakMinutes] = useState(DEFAULT_LONG_BREAK_MINUTES);
 
   /** Segundos restantes no cronômetro — é o valor exibido na tela */
   const [secondsLeft, setSecondsLeft] = useState(DEFAULT_WORK_MINUTES * 60);
@@ -80,11 +88,12 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
   const [showConfig, setShowConfig] = useState(false);
 
   /**
-   * Valor temporário do descanso enquanto o usuário edita no modal.
-   * Só é aplicado a breakMinutes quando o usuário clica em "SALVAR",
-   * permitindo cancelar sem efeito colateral.
+   * Valores temporários enquanto o usuário edita no modal.
+   * Só são aplicados quando o usuário clica em "SALVAR".
    */
   const [configBreak, setConfigBreak] = useState(DEFAULT_BREAK_MINUTES);
+  const [configWork, setConfigWork] = useState(DEFAULT_WORK_MINUTES);
+  const [configLongBreak, setConfigLongBreak] = useState(DEFAULT_LONG_BREAK_MINUTES);
 
   /**
    * useRef guarda o ID retornado por setInterval.
@@ -99,7 +108,12 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
    */
 
   /** Total de segundos do ciclo atual (para calcular o progresso do anel) */
-  const totalSeconds = mode === "work" ? workMinutes * 60 : breakMinutes * 60;
+  const totalSeconds =
+    mode === "work"
+      ? workMinutes * 60
+      : mode === "long-break"
+        ? longBreakMinutes * 60
+        : breakMinutes * 60;
 
   /**
    * Progresso de 1.0 (início) até 0.0 (fim).
@@ -160,7 +174,13 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
   /** Inicia o timer. Se já chegou a zero, reinicia os segundos antes de começar. */
   const handleStart = () => {
     if (secondsLeft === 0) {
-      setSecondsLeft(mode === "work" ? workMinutes * 60 : breakMinutes * 60);
+      setSecondsLeft(
+        mode === "work"
+          ? workMinutes * 60
+          : mode === "long-break"
+            ? longBreakMinutes * 60
+            : breakMinutes * 60
+      );
     }
     setStatus("running");
   };
@@ -171,7 +191,13 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
   /** Reseta o timer para o valor inicial do modo atual */
   const handleReset = () => {
     setStatus("idle");
-    setSecondsLeft(mode === "work" ? workMinutes * 60 : breakMinutes * 60);
+    setSecondsLeft(
+      mode === "work"
+        ? workMinutes * 60
+        : mode === "long-break"
+          ? longBreakMinutes * 60
+          : breakMinutes * 60
+    );
   };
 
   /** Muda para o modo descanso e reinicia o timer com o tempo de descanso */
@@ -188,18 +214,41 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
     setSecondsLeft(workMinutes * 60);
   };
 
+  /** Muda para o modo pausa longa e reinicia o timer com o tempo de pausa longa */
+  const handleSwitchToLongBreak = () => {
+    setStatus("idle");
+    setMode("long-break");
+    setSecondsLeft(longBreakMinutes * 60);
+  };
+
   /**
-   * Salva a configuração de descanso.
-   * Math.max/min garantem que o valor fique entre 1 e 60 minutos,
+   * Salva todas as configurações de tempo.
+   * Math.max/min garantem que os valores fiquem dentro dos limites,
    * independentemente do que o usuário digitou no input.
    */
   const handleSaveConfig = () => {
-    const val = Math.max(1, Math.min(60, configBreak));
-    setBreakMinutes(val);       // aplica o novo tempo de descanso
-    setConfigBreak(val);        // sincroniza o valor exibido no modal
-    // Se estamos no modo descanso, atualiza o timer imediatamente
-    if (mode === "break") setSecondsLeft(val * 60);
-    setShowConfig(false);        // fecha o modal
+    const work = Math.max(1, Math.min(120, configWork));
+    const brk = Math.max(1, Math.min(60, configBreak));
+    const lng = Math.max(1, Math.min(60, configLongBreak));
+    setWorkMinutes(work);
+    setBreakMinutes(brk);
+    setLongBreakMinutes(lng);
+    setConfigWork(work);
+    setConfigBreak(brk);
+    setConfigLongBreak(lng);
+    // Se estamos no modo correspondente, atualiza o timer imediatamente
+    if (mode === "work") setSecondsLeft(work * 60);
+    else if (mode === "break") setSecondsLeft(brk * 60);
+    else if (mode === "long-break") setSecondsLeft(lng * 60);
+    setShowConfig(false); // fecha o modal
+  };
+
+  /** Abre o modal de configuração com os valores atuais */
+  const handleOpenConfig = () => {
+    setConfigWork(workMinutes);
+    setConfigBreak(breakMinutes);
+    setConfigLongBreak(longBreakMinutes);
+    setShowConfig(true);
   };
 
   /**
@@ -231,7 +280,7 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
 
   return (
     <div className="flex flex-col items-center gap-6 w-full">
-      {/* Abas de modo: FOCO ou DESCANSO
+      {/* Abas de modo: FOCO, DESCANSO ou PAUSA LONGA
           A classe "active" é adicionada dinamicamente conforme o modo atual */}
       <div className="flex gap-2 pixel-tabs">
         <button
@@ -245,6 +294,12 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
           className={`pixel-tab ${mode === "break" ? "active" : ""}`}
         >
           {dict.breakTab}
+        </button>
+        <button
+          onClick={handleSwitchToLongBreak}
+          className={`pixel-tab ${mode === "long-break" ? "active" : ""}`}
+        >
+          {dict.longBreakTab}
         </button>
       </div>
 
@@ -263,14 +318,14 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
             strokeWidth="12"
           />
           {/* Círculo animado de progresso
-              - stroke muda de cor conforme o modo (vermelho=foco, azul=descanso)
+              - stroke muda de cor conforme o modo (vermelho=foco, azul=descanso, roxo=pausa longa)
               - strokeDashoffset é animado via CSS transition para suavizar o tick */}
           <circle
             cx="110"
             cy="110"
             r="90"
             fill="none"
-            stroke={mode === "work" ? "#e05252" : "#52a8e0"}
+            stroke={mode === "work" ? "#e05252" : mode === "long-break" ? "#c880e8" : "#52a8e0"}
             strokeWidth="12"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
@@ -282,7 +337,7 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
         <div className="absolute flex flex-col items-center">
           <span className="pixel-time">{timeStr}</span>
           <span className="pixel-mode-label">
-            {mode === "work" ? dict.workLabel : dict.breakLabel}
+            {mode === "work" ? dict.workLabel : mode === "long-break" ? dict.longBreakLabel : dict.breakLabel}
           </span>
         </div>
       </div>
@@ -304,7 +359,7 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
           {dict.reset}
         </button>
         <button
-          onClick={() => setShowConfig(true)}
+          onClick={handleOpenConfig}
           className="pixel-btn pixel-btn-blue"
         >
           {dict.config}
@@ -324,8 +379,33 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
           >
             <h2 className="pixel-modal-title">{dict.configTitle}</h2>
             <div className="flex flex-col items-center gap-4 mt-4">
+              {/* Configuração do tempo de foco */}
+              <label className="pixel-label">{dict.workMinutes}</label>
+              <div className="flex items-center gap-3">
+                <button
+                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  onClick={() => setConfigWork((v) => Math.max(1, v - 1))}
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={configWork}
+                  onChange={(e) => setConfigWork(Number(e.target.value))}
+                  className="pixel-input w-16 text-center"
+                />
+                <button
+                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  onClick={() => setConfigWork((v) => Math.min(120, v + 1))}
+                >
+                  +
+                </button>
+              </div>
+
+              {/* Configuração do tempo de descanso curto */}
               <label className="pixel-label">{dict.breakMinutes}</label>
-              {/* Stepper: botões - e + alteram configBreak dentro dos limites 1–60 */}
               <div className="flex items-center gap-3">
                 <button
                   className="pixel-btn pixel-btn-gray px-3 py-2"
@@ -348,6 +428,32 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
                   +
                 </button>
               </div>
+
+              {/* Configuração do tempo de pausa longa */}
+              <label className="pixel-label">{dict.longBreakMinutes}</label>
+              <div className="flex items-center gap-3">
+                <button
+                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  onClick={() => setConfigLongBreak((v) => Math.max(1, v - 1))}
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={configLongBreak}
+                  onChange={(e) => setConfigLongBreak(Number(e.target.value))}
+                  className="pixel-input w-16 text-center"
+                />
+                <button
+                  className="pixel-btn pixel-btn-gray px-3 py-2"
+                  onClick={() => setConfigLongBreak((v) => Math.min(60, v + 1))}
+                >
+                  +
+                </button>
+              </div>
+
               <div className="flex gap-3 mt-2">
                 <button onClick={handleSaveConfig} className="pixel-btn pixel-btn-green">
                   {dict.save}

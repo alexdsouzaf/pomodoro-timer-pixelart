@@ -32,8 +32,9 @@
   --bg-card: #16213e;    /* fundo dos cards: azul escuro levemente mais claro */
   --pixel-red: #e05252;  /* vermelho — cor do modo foco */
   --pixel-blue: #52a8e0; /* azul — cor do modo descanso */
-  --pixel-green: #52e07c;/* verde — botão iniciar/salvar */
-  --pixel-yellow: #e0c452;/* amarelo — botão pausar */
+  --pixel-green: #52e07c;  /* verde — botão iniciar/salvar */
+  --pixel-purple: #c880e8; /* roxo — cor do modo pausa longa */
+  --pixel-yellow: #e0c452; /* amarelo — botão pausar */
   --pixel-gray: #4a4a6a; /* cinza-roxo — botões neutros e aba inativa */
   --text-main: #e0e0e0;  /* texto principal: quase branco */
   --text-dim: #8888aa;   /* texto secundário: cinza-lavanda */
