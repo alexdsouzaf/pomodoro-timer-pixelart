@@ -293,6 +293,17 @@ body {
   border-color: var(--pixel-blue); /* destaque azul ao focar */
 }
 
+/* Remove o spinner nativo de campos numéricos — os botões + e - customizados já cumprem essa função */
+input[type="number"].pixel-input::-webkit-inner-spin-button,
+input[type="number"].pixel-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"].pixel-input {
+  -moz-appearance: textfield;
+}
+
 /* ── Banners de anúncio (AdSense) ─────────────────────────────────────── */
 
 /**
