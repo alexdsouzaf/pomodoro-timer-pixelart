@@ -39,6 +39,29 @@
     "save": "SALVAR",
     "cancel": "CANCELAR"
   },
+  "todo": {
+    "title": "TAREFAS",
+    "addPlaceholder": "Adicionar nova tarefa...",
+    "addButton": "+ ADICIONAR",
+    "noTasks": "Nenhuma tarefa ainda. Adicione sua primeira tarefa acima.",
+    "estimateLabel": "Estimativa:",
+    "deleteTitle": "Excluir tarefa",
+    "editTitle": "Editar tarefa",
+    "saveTitle": "Salvar edição",
+    "cancelTitle": "Cancelar edição",
+    "clearCompleted": "Limpar concluídas",
+    "pomodoroUnit": "pomodoro(s)",
+    "minuteUnit": "min",
+    "hourUnit": "h",
+    "tasksDone": "concluídas",
+    "tasksOf": "de",
+    "checkComplete": "Marcar como concluída",
+    "checkUndo": "Desmarcar tarefa",
+    "estimateDecrease": "Diminuir estimativa",
+    "estimateIncrease": "Aumentar estimativa",
+    "editInputLabel": "Editar título da tarefa",
+    "estimateTooltip": "Tempo estimado para conclusão"
+  },
   "langSwitcher": {
     "label": "EN"
   }
