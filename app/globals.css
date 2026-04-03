@@ -32,8 +32,9 @@
   --bg-card: #16213e;    /* fundo dos cards: azul escuro levemente mais claro */
   --pixel-red: #e05252;  /* vermelho — cor do modo foco */
   --pixel-blue: #52a8e0; /* azul — cor do modo descanso */
-  --pixel-green: #52e07c;/* verde — botão iniciar/salvar */
-  --pixel-yellow: #e0c452;/* amarelo — botão pausar */
+  --pixel-green: #52e07c;  /* verde — botão iniciar/salvar */
+  --pixel-purple: #c880e8; /* roxo — cor do modo pausa longa */
+  --pixel-yellow: #e0c452; /* amarelo — botão pausar */
   --pixel-gray: #4a4a6a; /* cinza-roxo — botões neutros e aba inativa */
   --text-main: #e0e0e0;  /* texto principal: quase branco */
   --text-dim: #8888aa;   /* texto secundário: cinza-lavanda */
@@ -211,6 +212,10 @@ body {
 .pixel-btn-blue   { background: var(--pixel-blue);   color: #000; border-color: #2a78b0; }
 .pixel-btn-red    { background: var(--pixel-red);    color: #fff; border-color: #aa2222; }
 
+/* Variante para os botões de stepper (+/-) no modal de configuração.
+   Aumenta o tamanho da fonte para melhorar a legibilidade dos símbolos. */
+.pixel-btn-stepper { font-size: 1.3rem; line-height: 1; }
+
 /* ── Modal de configuração ────────────────────────────────────────────── */
 
 /**
@@ -277,6 +282,8 @@ body {
  * inset box-shadow simula o campo "afundado" na tela.
  * outline: none remove o foco padrão do navegador;
  * o foco customizado é definido em :focus abaixo.
+ * appearance: none / ::-webkit-inner-spin-button remove o spinner nativo
+ * do navegador, pois os botões - e + já cumprem essa função.
  */
 .pixel-input {
   font-family: "Jersey 10", monospace;
@@ -287,6 +294,14 @@ body {
   box-shadow: inset 2px 2px 0px #000;
   padding: 0.4rem 0.5rem;
   outline: none;
+  appearance: none;
+  -moz-appearance: textfield;
+}
+
+.pixel-input::-webkit-outer-spin-button,
+.pixel-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .pixel-input:focus {

@@ -21,8 +21,9 @@ import { NextResponse } from "next/server";
  * um valor ou envia um valor inválido.
  */
 const DEFAULT_SETTINGS = {
-  workMinutes: 25,  // ciclo padrão do método Pomodoro
-  breakMinutes: 5,  // descanso curto padrão
+  workMinutes: 25,       // ciclo padrão do método Pomodoro
+  breakMinutes: 5,       // descanso curto padrão
+  longBreakMinutes: 15,  // pausa longa padrão
 };
 
 /**
@@ -72,11 +73,12 @@ export async function POST(request: Request) {
   }
 
   // Extrai os campos com type assertion segura
-  const { breakMinutes: rawBreak, workMinutes: rawWork } = body as Record<string, unknown>;
+  const { breakMinutes: rawBreak, workMinutes: rawWork, longBreakMinutes: rawLongBreak } = body as Record<string, unknown>;
 
   // Converte para número (Number("abc") retorna NaN, o que é rejeitado adiante)
   const parsedBreak = Number(rawBreak);
   const parsedWork = Number(rawWork);
+  const parsedLongBreak = Number(rawLongBreak);
 
   // Number.isFinite rejeita NaN e Infinity, mas aceita inteiros e decimais normais
   if (!Number.isFinite(parsedBreak) && rawBreak !== undefined) {
@@ -85,15 +87,22 @@ export async function POST(request: Request) {
   if (!Number.isFinite(parsedWork) && rawWork !== undefined) {
     return NextResponse.json({ error: "workMinutes must be a number" }, { status: 400 });
   }
+  if (!Number.isFinite(parsedLongBreak) && rawLongBreak !== undefined) {
+    return NextResponse.json({ error: "longBreakMinutes must be a number" }, { status: 400 });
+  }
 
   // Aplica os valores recebidos ou usa o padrão. Limita ao intervalo permitido.
   const breakMinutes = Number.isFinite(parsedBreak)
-    ? Math.max(1, Math.min(60, parsedBreak))   // descanso: 1 a 60 minutos
+    ? Math.max(1, Math.min(60, parsedBreak))    // descanso: 1 a 60 minutos
     : DEFAULT_SETTINGS.breakMinutes;
 
   const workMinutes = Number.isFinite(parsedWork)
-    ? Math.max(1, Math.min(120, parsedWork))   // foco: 1 a 120 minutos
+    ? Math.max(1, Math.min(120, parsedWork))    // foco: 1 a 120 minutos
     : DEFAULT_SETTINGS.workMinutes;
 
-  return NextResponse.json({ workMinutes, breakMinutes });
+  const longBreakMinutes = Number.isFinite(parsedLongBreak)
+    ? Math.max(1, Math.min(60, parsedLongBreak)) // pausa longa: 1 a 60 minutos
+    : DEFAULT_SETTINGS.longBreakMinutes;
+
+  return NextResponse.json({ workMinutes, breakMinutes, longBreakMinutes });
 }
