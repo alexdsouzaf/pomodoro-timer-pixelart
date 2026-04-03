@@ -9,14 +9,14 @@
     "ad": "AD — 320×50",
     "about": {
       "heading": "WHAT IS THE POMODORO METHOD?",
-      "description": "The Pomodoro Method is a time management technique created by Francesco Cirillo in the 1980s. It uses focused intervals to increase productivity.",
+      "description": "The Pomodoro Method is a time management technique created by Francesco Cirillo in the 1980s. Using a simple timer, it breaks work into 25-minute focused blocks (\"pomodoros\") separated by short breaks — reducing distractions, fighting procrastination, and naturally boosting your focus.",
       "steps": [
         "Choose a task to work on",
-        "Work with full focus for 25 minutes",
-        "Take a short 5-minute break",
-        "After 4 cycles, take a long break"
+        "Work with full focus for 25 minutes (1 🍅 pomodoro)",
+        "Take a short 5-minute break — breathe, stretch",
+        "After every 4 pomodoros, take a long break of 15–30 minutes"
       ],
-      "conclusion": "Repeat the cycle and track your progress. Over time, your concentration and productivity increase naturally!"
+      "conclusion": "Proven benefits: less procrastination, higher productivity, and reduced mental fatigue. Students, developers, and teams worldwide use this technique to get more done in less time!"
     }
   },
   "timer": {
@@ -34,6 +34,8 @@
     "workMinutes": "Focus minutes:",
     "breakMinutes": "Break minutes:",
     "longBreakMinutes": "Long break minutes:",
+    "pomodorosLabel": "🍅 Pomodoros:",
+    "longBreakSuggestion": "🎉 Great job! Time for a long break!",
     "save": "SAVE",
     "cancel": "CANCEL"
   },

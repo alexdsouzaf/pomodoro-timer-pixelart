@@ -34,6 +34,8 @@ const DEFAULT_WORK_MINUTES = 25;
 const DEFAULT_BREAK_MINUTES = 5;
 /** Duração padrão da pausa longa (15 min) */
 const DEFAULT_LONG_BREAK_MINUTES = 15;
+/** Número de pomodoros a concluir antes de sugerir pausa longa */
+const POMODOROS_BEFORE_LONG_BREAK = 4;
 
 /** Translations passed down from the server page component. */
 interface TimerDict {
@@ -51,6 +53,8 @@ interface TimerDict {
   workMinutes: string;
   breakMinutes: string;
   longBreakMinutes: string;
+  pomodorosLabel: string;
+  longBreakSuggestion: string;
   save: string;
   cancel: string;
 }
@@ -87,6 +91,9 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
   /** Controla a visibilidade do modal de configuração */
   const [showConfig, setShowConfig] = useState(false);
 
+  /** Número de ciclos de foco concluídos naturalmente (timer chegou a zero) */
+  const [pomodorosCompleted, setPomodorosCompleted] = useState(0);
+
   /**
    * Valores temporários enquanto o usuário edita no modal.
    * Só são aplicados quando o usuário clica em "SALVAR".
@@ -101,6 +108,17 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
    * disparar uma re-renderização — é apenas uma referência interna.
    */
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  /**
+   * modeRef espelha o estado `mode` em uma ref mutável.
+   * Isso permite que o callback `tick` (memoizado com useCallback)
+   * leia o modo atual sem precisar de `mode` como dependência,
+   * evitando o reinício desnecessário do intervalo a cada troca de modo.
+   */
+  const modeRef = useRef<TimerMode>(mode);
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
   /**
    * === DERIVAÇÕES (valores calculados a partir do estado) ===
@@ -138,6 +156,10 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
       if (prev <= 1) {
         // Timer chegou a zero: para automaticamente
         setStatus("idle");
+        // Se estávamos em modo foco, contabiliza o pomodoro concluído
+        if (modeRef.current === "work") {
+          setPomodorosCompleted((c) => c + 1);
+        }
         return 0;
       }
       return prev - 1; // decrementa 1 segundo
@@ -278,6 +300,16 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
   const circumference = 2 * Math.PI * 90;
   const dashOffset = circumference * (1 - progress);
 
+  /**
+   * Indica se o app deve sugerir uma pausa longa.
+   * Exibido quando o usuário completou um múltiplo de 4 pomodoros
+   * (ex.: 4, 8, 12…) e ainda não está no modo pausa longa.
+   */
+  const suggestLongBreak =
+    pomodorosCompleted > 0 &&
+    pomodorosCompleted % POMODOROS_BEFORE_LONG_BREAK === 0 &&
+    mode !== "long-break";
+
   return (
     <div className="flex flex-col items-center gap-6 w-full">
       {/* Abas de modo: FOCO, DESCANSO ou PAUSA LONGA
@@ -365,6 +397,22 @@ export default function PomodoroTimer({ dict }: { dict: TimerDict }) {
           {dict.config}
         </button>
       </div>
+
+      {/* Contador de pomodoros concluídos
+          Exibido sempre, mostrando quantos ciclos de foco foram completados */}
+      <div className="pixel-pomodoro-counter">
+        <span>{dict.pomodorosLabel}</span>
+        <span>{pomodorosCompleted}</span>
+      </div>
+
+      {/* Banner de sugestão de pausa longa
+          Aparece quando o usuário completa 4 (ou múltiplos de 4) pomodoros
+          e ainda não está no modo pausa longa */}
+      {suggestLongBreak && (
+        <div className="pixel-suggestion">
+          {dict.longBreakSuggestion}
+        </div>
+      )}
 
       {/* Modal de configuração
           Renderizado condicionalmente com {showConfig && ...}.
