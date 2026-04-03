@@ -846,3 +846,42 @@ body {
   .todo-clear-btn { font-size: 1.05rem; }
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   BOTÃO DE TELA CHEIA
+   Fixo no canto inferior direito da janela. Estilizado no tema pixel art
+   para combinar com o restante da interface.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * .pixel-fullscreen-btn
+ * Botão quadrado fixo no canto inferior direito.
+ * z-index alto garante que fique acima do conteúdo scrollável.
+ */
+.pixel-fullscreen-btn {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 200;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 3px solid var(--pixel-gray);
+  color: var(--text-main);
+  cursor: pointer;
+  box-shadow: 3px 3px 0px #000;
+  transition: border-color 0.1s, transform 0.05s, box-shadow 0.05s;
+  image-rendering: pixelated;
+}
+
+.pixel-fullscreen-btn:hover {
+  border-color: var(--text-main);
+}
+
+.pixel-fullscreen-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000;
+}
+

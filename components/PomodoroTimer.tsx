@@ -57,6 +57,138 @@ export interface TimerDict {
   longBreakSuggestion: string;
   save: string;
   cancel: string;
+  /** Desktop notification title */
+  notificationTitle: string;
+  /** Desktop notification body when a focus session ends */
+  notificationWorkDone: string;
+  /** Desktop notification body when a short break ends */
+  notificationBreakDone: string;
+  /** Desktop notification body when a long break ends */
+  notificationLongBreakDone: string;
+  /** Tooltip for the fullscreen enter button */
+  fullscreenEnter: string;
+  /** Tooltip for the fullscreen exit button */
+  fullscreenExit: string;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ICON COMPONENTS
+   Inline SVG icons sized for the pixel-art button style.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/** Floppy-disk "save" icon for the modal save button */
+function SaveIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 14 14"
+      fill="currentColor"
+      aria-hidden="true"
+      style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }}
+    >
+      {/* Outer casing */}
+      <rect x="1" y="1" width="12" height="12" rx="0" ry="0" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {/* Label area (top slot) */}
+      <rect x="3" y="1" width="6" height="4" />
+      {/* Write-protect notch on label */}
+      <rect x="4" y="2" width="2" height="2" fill="#000" opacity="0.4" />
+      {/* Disk storage area */}
+      <rect x="2" y="7" width="10" height="6" />
+    </svg>
+  );
+}
+
+/** X "cancel" icon for the modal cancel button */
+function XIcon() {
+  return (
+    <svg
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      aria-hidden="true"
+      style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }}
+    >
+      <line x1="1" y1="1" x2="9" y2="9" />
+      <line x1="9" y1="1" x2="1" y2="9" />
+    </svg>
+  );
+}
+
+/** Expand arrows icon — shown when NOT in fullscreen */
+function FullscreenEnterIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      aria-hidden="true"
+    >
+      <polyline points="1,5 1,1 5,1" />
+      <polyline points="11,1 15,1 15,5" />
+      <polyline points="15,11 15,15 11,15" />
+      <polyline points="5,15 1,15 1,11" />
+    </svg>
+  );
+}
+
+/** Compress arrows icon — shown when IN fullscreen */
+function FullscreenExitIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      aria-hidden="true"
+    >
+      <polyline points="5,1 5,5 1,5" />
+      <polyline points="11,5 15,5 15,1" />
+      <polyline points="15,11 11,11 11,15" />
+      <polyline points="1,11 5,11 5,15" />
+    </svg>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   AUDIO HELPER
+   Plays a short 3-note pixel-art beep using the Web Audio API.
+   Called with the existing AudioContext (created on first user interaction).
+   ══════════════════════════════════════════════════════════════════════════ */
+function playNotificationSound(audioCtx: AudioContext) {
+  try {
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    // Three ascending square-wave tones: A5 → C#6 → E6
+    const notes = [880, 1108, 1320];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = "square";
+      osc.frequency.value = freq;
+      const t = audioCtx.currentTime + i * 0.18;
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.start(t);
+      osc.stop(t + 0.28);
+    });
+  } catch {
+    // Web Audio API not supported or context already closed — silently ignore
+  }
 }
 
 interface PomodoroTimerProps {
@@ -112,6 +244,11 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
   const [configWork, setConfigWork] = useState(DEFAULT_WORK_MINUTES);
   const [configLongBreak, setConfigLongBreak] = useState(DEFAULT_LONG_BREAK_MINUTES);
 
+  /** Indica se o navegador está em modo tela cheia.
+   * Atualizado pelos listeners de 'fullscreenchange'.
+   */
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   /**
    * useRef guarda o ID retornado por setInterval.
    * Usamos ref em vez de state porque mudar o ID do intervalo não deve
@@ -129,6 +266,51 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
+
+  /**
+   * secondsLeftRef espelha `secondsLeft` para que o tick possa ler o valor
+   * corrente sem dependências extras no useCallback, permitindo também chamar
+   * setMode/setSecondsLeft diretamente no corpo do tick (sem usar o padrão
+   * de updater, que impediria chamar setSecondsLeft dentro de si mesmo).
+   */
+  const secondsLeftRef = useRef(secondsLeft);
+  useEffect(() => {
+    secondsLeftRef.current = secondsLeft;
+  }, [secondsLeft]);
+
+  /**
+   * breakMinutesRef espelha `breakMinutes` para que o tick possa inicializar
+   * o descanso curto com o tempo correto ao trocar de modo automaticamente.
+   */
+  const breakMinutesRef = useRef(breakMinutes);
+  useEffect(() => {
+    breakMinutesRef.current = breakMinutes;
+  }, [breakMinutes]);
+
+  /**
+   * Referência para o AudioContext reutilizável.
+   * Criado na primeira vez que o usuário clica em INICIAR, garantindo
+   * que existe uma interação do usuário antes de criar o contexto de áudio
+   * (requisito dos navegadores modernos).
+   */
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  /**
+   * Guarda o modo do timer que acabou de ser concluído.
+   * Definido pelo tick e lido pelo efeito de notificação logo abaixo.
+   * Usar ref em vez de state evita re-renders e o eslint react-hooks/set-state-in-effect.
+   */
+  const pendingNotificationRef = useRef<TimerMode | null>(null);
+
+  /**
+   * Ref que espelha o prop `dict` para que o efeito de notificação
+   * possa sempre acessar as strings mais recentes sem declará-lo
+   * como dependência (o que poderia disparar o efeito desnecessariamente).
+   */
+  const dictRef = useRef(dict);
+  useEffect(() => {
+    dictRef.current = dict;
+  }, [dict]);
 
   /**
    * === DERIVAÇÕES (valores calculados a partir do estado) ===
@@ -151,29 +333,94 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
   const progress = secondsLeft / totalSeconds;
 
   /**
+   * === EFEITO: monitorar mudanças de tela cheia ===
+   * Atualiza `isFullscreen` sempre que o usuário entra ou sai do fullscreen.
+   */
+  useEffect(() => {
+    const handleFSChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", handleFSChange);
+    return () => document.removeEventListener("fullscreenchange", handleFSChange);
+  }, []);
+
+  /**
+   * === EFEITO: notificar e tocar som ao concluir um timer ===
+   *
+   * Disparado quando `status` muda para "idle".
+   * Lê `pendingNotificationRef` para saber se a mudança foi causada pela
+   * conclusão natural do timer (ref definida em tick) ou por um reset manual
+   * do usuário (ref permanece null).
+   * Não chama setState para evitar re-renders em cascata.
+   */
+  useEffect(() => {
+    const completedMode = pendingNotificationRef.current;
+    if (status !== "idle" || completedMode === null) return;
+    pendingNotificationRef.current = null; // Limpa a ref (não é setState)
+
+    // Toca o som de notificação pixel art
+    if (audioCtxRef.current) {
+      playNotificationSound(audioCtxRef.current);
+    }
+
+    // Envia notificação desktop se a permissão foi concedida
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ) {
+      const d = dictRef.current;
+      const body =
+        completedMode === "work"
+          ? d.notificationWorkDone
+          : completedMode === "long-break"
+            ? d.notificationLongBreakDone
+            : d.notificationBreakDone;
+      try {
+        new Notification(d.notificationTitle, { body });
+      } catch {
+        // Ignore if notification creation fails (e.g., in restricted contexts)
+      }
+    }
+  }, [status]);
+
+  /**
    * === FUNÇÃO DE TICK (useCallback) ===
    *
    * useCallback memoiza a função para que ela não seja re-criada a cada
    * render. Isso é importante porque ela é usada como dependência do
    * useEffect abaixo — sem memoização, o efeito reiniciaria a cada render.
    *
-   * O padrão "setSecondsLeft(prev => ...)" (forma funcional) garante que
-   * sempre lemos o valor mais atualizado do estado, mesmo dentro do closure
-   * do intervalo que foi criado anteriormente.
+   * Lê `secondsLeftRef.current` em vez de usar o padrão de updater funcional,
+   * o que nos permite chamar setMode/setSecondsLeft diretamente no corpo da
+   * função ao término do timer (o padrão updater impediria chamar o mesmo
+   * setter dentro de si mesmo).
+   * A ref é atualizada em sync por um useEffect dedicado, portanto o valor
+   * lido aqui é sempre o da última renderização commitada — seguro para um
+   * intervalo de 1 segundo.
    */
   const tick = useCallback(() => {
-    setSecondsLeft((prev) => {
-      if (prev <= 1) {
-        // Timer chegou a zero: para automaticamente
-        setStatus("idle");
-        // Se estávamos em modo foco, contabiliza o pomodoro concluído
-        if (modeRef.current === "work") {
-          setPomodorosCompleted((c) => c + 1);
-        }
-        return 0;
+    const current = secondsLeftRef.current;
+
+    if (current <= 1) {
+      const completedMode = modeRef.current;
+
+      // Registra o modo concluído para o efeito de notificação/som
+      pendingNotificationRef.current = completedMode;
+
+      // Para o timer
+      setStatus("idle");
+
+      if (completedMode === "work") {
+        // Contabiliza o pomodoro concluído
+        setPomodorosCompleted((c) => c + 1);
+        // Seleciona automaticamente o descanso curto (sem iniciar)
+        setMode("break");
+        setSecondsLeft(breakMinutesRef.current * 60);
+      } else {
+        setSecondsLeft(0);
       }
-      return prev - 1; // decrementa 1 segundo
-    });
+    } else {
+      setSecondsLeft(current - 1);
+    }
   }, []);
 
   /**
@@ -203,8 +450,34 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
    * Cada handler atualiza o estado e o Next.js/React cuida do re-render.
    */
 
-  /** Inicia o timer. Se já chegou a zero, reinicia os segundos antes de começar. */
+  /**
+   * Inicia o timer.
+   * Também inicializa o AudioContext (requer gesto do usuário) e solicita
+   * permissão para notificações desktop na primeira execução.
+   */
   const handleStart = () => {
+    // Inicializa o AudioContext na primeira interação do usuário
+    if (!audioCtxRef.current && typeof window !== "undefined") {
+      try {
+        const AudioContextClass =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        audioCtxRef.current = new AudioContextClass();
+      } catch {
+        // Web Audio API não suportado — prossegue sem som
+      }
+    }
+
+    // Solicita permissão para notificações desktop (apenas uma vez)
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "default"
+    ) {
+      Notification.requestPermission().catch(() => {});
+    }
+
     if (secondsLeft === 0) {
       setSecondsLeft(
         mode === "work"
@@ -284,6 +557,19 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
     setConfigBreak(breakMinutes);
     setConfigLongBreak(longBreakMinutes);
     setShowConfig(true);
+  };
+
+  /** Alterna entre modo tela cheia e modo normal */
+  const handleToggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Fullscreen API não suportada ou negada pelo usuário — ignora silenciosamente
+    }
   };
 
   /**
@@ -375,7 +661,7 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
             strokeLinecap="square"
-            style={{ transition: "stroke-dashoffset 1s linear" }}
+            style={{ transition: "stroke-dashoffset 0.5s linear" }}
           />
         </svg>
         {/* Texto centralizado sobre o anel */}
@@ -426,6 +712,16 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
           {dict.longBreakSuggestion}
         </div>
       )}
+
+      {/* Botão de tela cheia — posição fixa no canto inferior direito */}
+      <button
+        onClick={handleToggleFullscreen}
+        className="pixel-fullscreen-btn"
+        title={isFullscreen ? dict.fullscreenExit : dict.fullscreenEnter}
+        aria-label={isFullscreen ? dict.fullscreenExit : dict.fullscreenEnter}
+      >
+        {isFullscreen ? <FullscreenExitIcon /> : <FullscreenEnterIcon />}
+      </button>
 
       {/* Modal de configuração
           Renderizado condicionalmente com {showConfig && ...}.
@@ -516,13 +812,17 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
               </div>
 
               <div className="flex gap-3 mt-2">
+                {/* Botão salvar com ícone de disquete */}
                 <button onClick={handleSaveConfig} className="pixel-btn pixel-btn-green">
+                  <SaveIcon />
                   {dict.save}
                 </button>
+                {/* Botão cancelar com ícone de X */}
                 <button
                   onClick={() => setShowConfig(false)}
                   className="pixel-btn pixel-btn-gray"
                 >
+                  <XIcon />
                   {dict.cancel}
                 </button>
               </div>
