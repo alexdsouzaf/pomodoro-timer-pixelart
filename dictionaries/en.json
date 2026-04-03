@@ -37,7 +37,13 @@
     "pomodorosLabel": "🍅 Pomodoros:",
     "longBreakSuggestion": "🎉 Great job! Time for a long break!",
     "save": "SAVE",
-    "cancel": "CANCEL"
+    "cancel": "CANCEL",
+    "notificationTitle": "Pomodoro Timer",
+    "notificationWorkDone": "Focus session complete! Time for a break. 🎉",
+    "notificationBreakDone": "Break over! Ready to focus? 🍅",
+    "notificationLongBreakDone": "Long break over! Time to get back to work. 💪",
+    "fullscreenEnter": "Enter fullscreen",
+    "fullscreenExit": "Exit fullscreen"
   },
   "todo": {
     "title": "TASKS",

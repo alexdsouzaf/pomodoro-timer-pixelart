@@ -37,7 +37,13 @@
     "pomodorosLabel": "🍅 Pomodoros:",
     "longBreakSuggestion": "🎉 Ótimo trabalho! Hora do descanso longo!",
     "save": "SALVAR",
-    "cancel": "CANCELAR"
+    "cancel": "CANCELAR",
+    "notificationTitle": "Pomodoro Timer",
+    "notificationWorkDone": "Sessão de foco concluída! Hora de descansar. 🎉",
+    "notificationBreakDone": "Descanso encerrado! Pronto para focar? 🍅",
+    "notificationLongBreakDone": "Descanso longo encerrado! Hora de voltar ao trabalho. 💪",
+    "fullscreenEnter": "Entrar em tela cheia",
+    "fullscreenExit": "Sair da tela cheia"
   },
   "todo": {
     "title": "TAREFAS",
