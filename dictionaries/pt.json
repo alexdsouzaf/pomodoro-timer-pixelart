@@ -9,14 +9,14 @@
     "ad": "ANÚNCIO — 320×50",
     "about": {
       "heading": "O QUE É O MÉTODO POMODORO?",
-      "description": "O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco Cirillo nos anos 1980. Ela usa intervalos de foco para aumentar a produtividade.",
+      "description": "O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco Cirillo nos anos 1980. Usando um timer simples, divide o trabalho em blocos de 25 minutos (os \"pomodoros\") separados por pausas curtas — reduzindo distrações, combatendo a procrastinação e aumentando o foco de forma natural.",
       "steps": [
         "Escolha uma tarefa para realizar",
-        "Trabalhe com foco total por 25 minutos",
-        "Faça uma pausa curta de 5 minutos",
-        "A cada 4 ciclos, faça uma pausa longa"
+        "Trabalhe com foco total por 25 minutos (1 🍅 pomodoro)",
+        "Faça uma pausa curta de 5 minutos — respire, estique-se",
+        "A cada 4 pomodoros, faça uma pausa longa de 15–30 minutos"
       ],
-      "conclusion": "Repita o ciclo e acompanhe seu progresso. Com o tempo, sua concentração e produtividade aumentam naturalmente!"
+      "conclusion": "Benefícios comprovados: menos procrastinação, mais produtividade e menor fadiga mental. Estudantes, programadores e equipes ao redor do mundo usam esta técnica para fazer mais em menos tempo!"
     }
   },
   "timer": {
@@ -34,6 +34,8 @@
     "workMinutes": "Minutos de foco:",
     "breakMinutes": "Minutos de descanso:",
     "longBreakMinutes": "Minutos de descanso longo:",
+    "pomodorosLabel": "🍅 Pomodoros:",
+    "longBreakSuggestion": "🎉 Ótimo trabalho! Hora do descanso longo!",
     "save": "SALVAR",
     "cancel": "CANCELAR"
   },

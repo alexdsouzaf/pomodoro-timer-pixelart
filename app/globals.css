@@ -397,3 +397,54 @@ body {
   color: var(--pixel-green);
 }
 
+/* ── Contador de pomodoros concluídos ─────────────────────────────────── */
+
+/**
+ * .pixel-pomodoro-counter
+ * Label que exibe quantos ciclos de foco foram concluídos.
+ * Usa a cor vermelha (foco) para manter consistência com o tema.
+ */
+.pixel-pomodoro-counter {
+  font-family: "Jersey 10", monospace;
+  font-size: 0.95rem;
+  color: var(--pixel-red);
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (min-width: 768px) {
+  .pixel-pomodoro-counter { font-size: 1.1rem; }
+}
+
+/* ── Banner de sugestão de pausa longa ─────────────────────────────────── */
+
+/**
+ * .pixel-suggestion
+ * Banner que aparece ao completar 4 pomodoros (ou múltiplos de 4),
+ * sugerindo uma pausa longa. A animação de pulso chama atenção sem
+ * ser intrusiva.
+ */
+.pixel-suggestion {
+  background: var(--pixel-purple);
+  color: #fff;
+  border: 3px solid #a060c8;
+  box-shadow: 3px 3px 0px #000;
+  padding: 0.6rem 1.2rem;
+  font-family: "Jersey 10", monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-align: center;
+  animation: pixel-pulse 1.2s step-end infinite;
+}
+
+@media (min-width: 768px) {
+  .pixel-suggestion { font-size: 1.05rem; }
+}
+
+@keyframes pixel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
