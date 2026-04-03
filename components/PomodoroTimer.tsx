@@ -268,6 +268,26 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
   }, [mode]);
 
   /**
+   * secondsLeftRef espelha `secondsLeft` para que o tick possa ler o valor
+   * corrente sem dependências extras no useCallback, permitindo também chamar
+   * setMode/setSecondsLeft diretamente no corpo do tick (sem usar o padrão
+   * de updater, que impediria chamar setSecondsLeft dentro de si mesmo).
+   */
+  const secondsLeftRef = useRef(DEFAULT_WORK_MINUTES * 60);
+  useEffect(() => {
+    secondsLeftRef.current = secondsLeft;
+  }, [secondsLeft]);
+
+  /**
+   * breakMinutesRef espelha `breakMinutes` para que o tick possa inicializar
+   * o descanso curto com o tempo correto ao trocar de modo automaticamente.
+   */
+  const breakMinutesRef = useRef(DEFAULT_BREAK_MINUTES);
+  useEffect(() => {
+    breakMinutesRef.current = breakMinutes;
+  }, [breakMinutes]);
+
+  /**
    * Referência para o AudioContext reutilizável.
    * Criado na primeira vez que o usuário clica em INICIAR, garantindo
    * que existe uma interação do usuário antes de criar o contexto de áudio
@@ -369,25 +389,38 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
    * render. Isso é importante porque ela é usada como dependência do
    * useEffect abaixo — sem memoização, o efeito reiniciaria a cada render.
    *
-   * O padrão "setSecondsLeft(prev => ...)" (forma funcional) garante que
-   * sempre lemos o valor mais atualizado do estado, mesmo dentro do closure
-   * do intervalo que foi criado anteriormente.
+   * Lê `secondsLeftRef.current` em vez de usar o padrão de updater funcional,
+   * o que nos permite chamar setMode/setSecondsLeft diretamente no corpo da
+   * função ao término do timer (o padrão updater impediria chamar o mesmo
+   * setter dentro de si mesmo).
+   * A ref é atualizada em sync por um useEffect dedicado, portanto o valor
+   * lido aqui é sempre o da última renderização commitada — seguro para um
+   * intervalo de 1 segundo.
    */
   const tick = useCallback(() => {
-    setSecondsLeft((prev) => {
-      if (prev <= 1) {
-        // Timer chegou a zero: para automaticamente
-        setStatus("idle");
-        // Se estávamos em modo foco, contabiliza o pomodoro concluído
-        if (modeRef.current === "work") {
-          setPomodorosCompleted((c) => c + 1);
-        }
-        // Sinaliza para o efeito de notificação qual modo acabou
-        pendingNotificationRef.current = modeRef.current;
-        return 0;
+    const current = secondsLeftRef.current;
+
+    if (current <= 1) {
+      const completedMode = modeRef.current;
+
+      // Registra o modo concluído para o efeito de notificação/som
+      pendingNotificationRef.current = completedMode;
+
+      // Para o timer
+      setStatus("idle");
+
+      if (completedMode === "work") {
+        // Contabiliza o pomodoro concluído
+        setPomodorosCompleted((c) => c + 1);
+        // Seleciona automaticamente o descanso curto (sem iniciar)
+        setMode("break");
+        setSecondsLeft(breakMinutesRef.current * 60);
+      } else {
+        setSecondsLeft(0);
       }
-      return prev - 1; // decrementa 1 segundo
-    });
+    } else {
+      setSecondsLeft(current - 1);
+    }
   }, []);
 
   /**
@@ -628,7 +661,7 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
             strokeLinecap="square"
-            style={{ transition: "stroke-dashoffset 1s linear" }}
+            style={{ transition: "stroke-dashoffset 0.5s linear" }}
           />
         </svg>
         {/* Texto centralizado sobre o anel */}
