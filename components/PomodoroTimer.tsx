@@ -18,7 +18,8 @@
  * - useRef     → guarda uma referência mutável sem causar re-render (ex.: ID do intervalo)
  * - useCallback → memoiza funções para evitar re-criações desnecessárias a cada render
  */
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { LocalStorageTimerRepository } from "../lib/LocalStorageTimerRepository";
 
 /**
  * Tipos TypeScript para descrever os estados possíveis do timer.
@@ -203,6 +204,12 @@ interface PomodoroTimerProps {
 
 export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTimerProps) {
   /**
+   * Repositório para persistência das configurações do timer no localStorage.
+   * Instância estável criada uma única vez por ciclo de vida do componente.
+   */
+  const timerRepository = useMemo(() => new LocalStorageTimerRepository(), []);
+
+  /**
    * === ESTADOS (useState) ===
    *
    * Cada chamada de useState retorna [valorAtual, funçãoParaAtualizar].
@@ -341,6 +348,33 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
     document.addEventListener("fullscreenchange", handleFSChange);
     return () => document.removeEventListener("fullscreenchange", handleFSChange);
   }, []);
+
+  /**
+   * === EFEITO: carregar configurações salvas do localStorage ===
+   *
+   * Executado apenas na montagem do componente (array de dependências vazio).
+   * Recupera as configurações persistidas e aplica ao estado do timer,
+   * garantindo que as preferências do usuário sobrevivam a recarregamentos de página.
+   * O callback `onWorkMinutesChange` é chamado para sincronizar o valor
+   * com componentes pai (ex.: PomodoroApp → TodoList).
+   */
+  useEffect(() => {
+    const applySettings = () => {
+      const saved = timerRepository.load();
+      setWorkMinutes(saved.workMinutes);
+      setBreakMinutes(saved.breakMinutes);
+      setLongBreakMinutes(saved.longBreakMinutes);
+      setConfigWork(saved.workMinutes);
+      setConfigBreak(saved.breakMinutes);
+      setConfigLongBreak(saved.longBreakMinutes);
+      // Atualiza o display do timer (sempre em modo "work" e "idle" na montagem)
+      setSecondsLeft(saved.workMinutes * 60);
+      // Notifica o componente pai sobre a duração de foco carregada
+      if (onWorkMinutesChange) onWorkMinutesChange(saved.workMinutes);
+    };
+    applySettings();
+  // timerRepository é estável (useMemo com []) — executa apenas na montagem
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**
    * === EFEITO: notificar e tocar som ao concluir um timer ===
@@ -530,6 +564,8 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
    * Salva todas as configurações de tempo.
    * Math.max/min garantem que os valores fiquem dentro dos limites,
    * independentemente do que o usuário digitou no input.
+   * As configurações são persistidas no localStorage para sobreviver
+   * a recarregamentos de página.
    */
   const handleSaveConfig = () => {
     const work = Math.max(1, Math.min(120, configWork));
@@ -545,6 +581,8 @@ export default function PomodoroTimer({ dict, onWorkMinutesChange }: PomodoroTim
     if (mode === "work") setSecondsLeft(work * 60);
     else if (mode === "break") setSecondsLeft(brk * 60);
     else if (mode === "long-break") setSecondsLeft(lng * 60);
+    // Persiste as configurações no localStorage
+    timerRepository.save({ workMinutes: work, breakMinutes: brk, longBreakMinutes: lng });
     // Notifica o componente pai sobre a nova duração de foco,
     // permitindo que o TodoList atualize as estimativas de tempo.
     if (onWorkMinutesChange) onWorkMinutesChange(work);
