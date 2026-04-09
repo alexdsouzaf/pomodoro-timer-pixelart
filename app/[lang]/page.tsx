@@ -20,7 +20,7 @@
  *   │  ┌────────────────┐  │
  *   │  │  Timer card    │  │  ← componente interativo (Client Component)
  *   │  └────────────────┘  │
- *   │  Explicação Pomodoro │  ← conteúdo estático para SEO
+ *   │  FAQ Pomodoro (acordeão) │  ← conteúdo estático para SEO (FAQ Schema)
  *   ├──────────────────────┤
  *   │  Banner AdSense base │  ← fixo na parte inferior (sticky bottom)
  *   └──────────────────────┘
@@ -28,6 +28,7 @@
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "./dictionaries";
 import PomodoroApp from "@/components/PomodoroApp";
+import FaqSection from "@/components/FaqSection";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -85,21 +86,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             todoDict={dict.todo}
           />
 
-          {/* ── Seção explicativa do Método Pomodoro ───────────────────────
-              Conteúdo estático renderizado no servidor. Textos longos visíveis
-              para o crawler do Google — contribuem para SEO e contextualizam
-              os anúncios do AdSense.                                         */}
-          <div className="pomodoro-info">
-            <h2>{p.about.heading}</h2>
-            <p>{p.about.description}</p>
-            <ul className="pomodoro-steps">
-              {/* key={i} usa o índice porque a ordem dos passos é estável */}
-              {p.about.steps.map((step: string, i: number) => (
-                <li key={i}>{step}</li>
-              ))}
-            </ul>
-            <p>{p.about.conclusion}</p>
-          </div>
+          {/* ── Seção FAQ do Método Pomodoro ────────────────────────────────
+              Acordeão com itens colapsáveis + JSON-LD FAQ Schema para SEO.
+              Os títulos das perguntas são visíveis por padrão; as respostas
+              expandem ao clicar — economizando espaço vertical.              */}
+          <FaqSection heading={p.faq.heading} items={p.faq.items} />
         </div>
       </main>
 
