@@ -38,8 +38,9 @@ export default function FaqSection({ heading, items }: FaqSectionProps) {
       name: item.question,
       acceptedAnswer: {
         "@type": "Answer",
-        // Use the steps text when available so the schema matches the visible UI
-        text: item.steps ? item.steps.join(" ") : item.answer,
+        // Use the prose `answer` field for the schema — it's a pre-formatted
+        // summary of the steps, suitable for search result rich snippets.
+        text: item.answer,
       },
     })),
   };
@@ -65,8 +66,8 @@ export default function FaqSection({ heading, items }: FaqSectionProps) {
                 /* Se o item tiver passos, renderiza como lista ordenada —
                    os passos têm sequência obrigatória (ol = ordered list). */
                 <ol className="faq-steps">
-                  {item.steps.map((step, i) => (
-                    <li key={i}>{step}</li>
+                  {item.steps.map((step) => (
+                    <li key={step}>{step}</li>
                   ))}
                 </ol>
               ) : (
