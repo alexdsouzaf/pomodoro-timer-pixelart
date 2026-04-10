@@ -329,14 +329,14 @@ body {
   letter-spacing: 0.05em;
 }
 
-/* ── Seção informativa sobre o Método Pomodoro ────────────────────────── */
+/* ── Seção FAQ do Método Pomodoro (acordeão + JSON-LD Schema) ─────────── */
 
 /**
- * .pomodoro-info
- * Card de conteúdo estático explicando o método.
- * A largura máxima é controlada pelo container em page.tsx.
+ * .faq-section
+ * Container principal da seção FAQ. Mesma aparência do antigo .pomodoro-info
+ * para manter a consistência visual com o restante da página.
  */
-.pomodoro-info {
+.faq-section {
   background: var(--bg-card);
   border: 3px solid #333366;
   box-shadow: 4px 4px 0px #000;
@@ -344,7 +344,11 @@ body {
   width: 100%;
 }
 
-.pomodoro-info h2 {
+/**
+ * .faq-heading
+ * Título da seção FAQ — usa a cor vermelha (foco) para consistência.
+ */
+.faq-heading {
   font-size: 1rem;
   color: var(--pixel-red);
   margin-bottom: 0.75rem;
@@ -352,34 +356,93 @@ body {
 }
 
 @media (min-width: 768px) {
-  .pomodoro-info h2 { font-size: 1.2rem; }
+  .faq-heading { font-size: 1.2rem; }
 }
 
-.pomodoro-info p {
+/**
+ * .faq-item  (<details>)
+ * Cada item do acordeão. A borda inferior separa visualmente as perguntas.
+ * Sem borda na última para evitar borda dupla com o padding do container.
+ */
+.faq-item {
+  border-bottom: 1px solid #333366;
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+/**
+ * .faq-question  (<summary>)
+ * Linha clicável que exibe a pergunta. O marcador nativo do <summary> é
+ * removido e substituído pelo ícone pixel "▶" via ::marker.
+ */
+.faq-question {
+  font-size: 0.9rem;
+  color: var(--text-main);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  padding: 0.65rem 0;
+  list-style: none;   /* remove o triângulo padrão em alguns navegadores */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  user-select: none;
+}
+
+/* Remove o marcador nativo do <summary> no WebKit */
+.faq-question::-webkit-details-marker { display: none; }
+
+/* Ícone pixel "▶" antes da pergunta */
+.faq-question::before {
+  content: "▶";
+  color: var(--pixel-green);
+  font-size: 0.6rem;
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+/* Rotaciona o ícone quando o <details> está aberto */
+.faq-item[open] > .faq-question::before {
+  transform: rotate(90deg);
+}
+
+@media (min-width: 768px) {
+  .faq-question { font-size: 1rem; }
+}
+
+/**
+ * .faq-answer
+ * Área de resposta que aparece ao expandir o item.
+ */
+.faq-answer {
+  padding: 0 0 0.75rem 1.1rem;
+}
+
+.faq-answer p {
   font-size: 0.85rem;
   color: var(--text-dim);
-  line-height: 2;       /* espaçamento entre linhas para legibilidade */
-  margin-bottom: 0.5rem;
+  line-height: 2;
   letter-spacing: 0.03em;
 }
 
 @media (min-width: 768px) {
-  .pomodoro-info p { font-size: 1rem; }
+  .faq-answer p { font-size: 1rem; }
 }
 
 /**
- * .pomodoro-steps
- * Lista de passos sem marcadores nativos (list-style: none).
- * O marcador "▶" é adicionado via ::before para manter consistência
- * visual com o tema pixel art.
+ * .faq-steps  (<ol>)
+ * Lista ordenada de passos dentro de uma resposta FAQ. Os marcadores nativos
+ * são substituídos pelo ícone "▶" para consistência pixel art; o <ol> mantém
+ * a semântica de sequência para leitores de tela e crawlers.
  */
-.pomodoro-steps {
+.faq-steps {
   list-style: none;
   padding: 0;
-  margin: 0.5rem 0;
+  margin: 0;
 }
 
-.pomodoro-steps li {
+.faq-steps li {
   font-size: 0.85rem;
   color: var(--text-main);
   line-height: 2.2;
@@ -388,14 +451,14 @@ body {
 }
 
 @media (min-width: 768px) {
-  .pomodoro-steps li { font-size: 1rem; }
+  .faq-steps li { font-size: 1rem; }
 }
 
-/* Pseudo-elemento que insere o ícone verde "▶" antes de cada passo */
-.pomodoro-steps li::before {
+.faq-steps li::before {
   content: "▶ ";
   color: var(--pixel-green);
 }
+
 
 /* ── Contador de pomodoros concluídos ─────────────────────────────────── */
 

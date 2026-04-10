@@ -7,16 +7,28 @@
   "page": {
     "title": "🍅 POMODORO PIXEL",
     "ad": "ANÚNCIO — 320×50",
-    "about": {
-      "heading": "O QUE É O MÉTODO POMODORO?",
-      "description": "O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco Cirillo nos anos 1980. Usando um timer simples, divide o trabalho em blocos de 25 minutos (os \"pomodoros\") separados por pausas curtas — reduzindo distrações, combatendo a procrastinação e aumentando o foco de forma natural.",
-      "steps": [
-        "Escolha uma tarefa para realizar",
-        "Trabalhe com foco total por 25 minutos (1 🍅 pomodoro)",
-        "Faça uma pausa curta de 5 minutos — respire, estique-se",
-        "A cada 4 pomodoros, faça uma pausa longa de 15–30 minutos"
-      ],
-      "conclusion": "Benefícios comprovados: menos procrastinação, mais produtividade e menor fadiga mental. Estudantes, programadores e equipes ao redor do mundo usam esta técnica para fazer mais em menos tempo!"
+    "faq": {
+      "heading": "FAQ",
+      "items": [
+        {
+          "question": "O que é o Método Pomodoro?",
+          "answer": "O Método Pomodoro é uma técnica de gerenciamento de tempo criada por Francesco Cirillo nos anos 1980. Usando um timer simples, divide o trabalho em blocos de 25 minutos (os \"pomodoros\") separados por pausas curtas — reduzindo distrações, combatendo a procrastinação e aumentando o foco de forma natural."
+        },
+        {
+          "question": "Como funciona o Método Pomodoro?",
+          "answer": "Escolha uma tarefa para realizar. Trabalhe com foco total por 25 minutos (1 🍅 pomodoro). Faça uma pausa curta de 5 minutos — respire, estique-se. A cada 4 pomodoros, faça uma pausa longa de 15–30 minutos.",
+          "steps": [
+            "Escolha uma tarefa para realizar",
+            "Trabalhe com foco total por 25 minutos (1 🍅 pomodoro)",
+            "Faça uma pausa curta de 5 minutos — respire, estique-se",
+            "A cada 4 pomodoros, faça uma pausa longa de 15–30 minutos"
+          ]
+        },
+        {
+          "question": "Quais são os benefícios do Método Pomodoro?",
+          "answer": "Benefícios comprovados: menos procrastinação, mais produtividade e menor fadiga mental. Estudantes, programadores e equipes ao redor do mundo usam esta técnica para fazer mais em menos tempo!"
+        }
+      ]
     }
   },
   "timer": {
