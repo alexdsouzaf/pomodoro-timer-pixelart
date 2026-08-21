@@ -27,7 +27,7 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://pomodoro-pixel.vercel.app";
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://pomodoro-pixel.workers.dev";
   return {
     rules: {
       // "*" significa: aplica esta regra a TODOS os crawlers

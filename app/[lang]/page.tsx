@@ -14,15 +14,11 @@
  *
  * Estrutura da página (mobile-first):
  *   ┌──────────────────────┐
- *   │  Banner AdSense topo │  ← espaço reservado para monetização
- *   ├──────────────────────┤
  *   │  🍅 POMODORO PIXEL   │
  *   │  ┌────────────────┐  │
  *   │  │  Timer card    │  │  ← componente interativo (Client Component)
  *   │  └────────────────┘  │
  *   │  FAQ Pomodoro (acordeão) │  ← conteúdo estático para SEO (FAQ Schema)
- *   ├──────────────────────┤
- *   │  Banner AdSense base │  ← fixo na parte inferior (sticky bottom)
  *   └──────────────────────┘
  */
 import { notFound } from "next/navigation";
@@ -30,7 +26,11 @@ import { getDictionary, hasLocale } from "./dictionaries";
 import PomodoroApp from "@/components/PomodoroApp";
 import FaqSection from "@/components/FaqSection";
 
-export default async function Home({ params }: PageProps<"/[lang]">) {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
 
   // Se o visitante acessar um locale inexistente (ex.: /fr), retorna 404.
@@ -45,14 +45,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   return (
     // Container principal: coluna flexível que ocupa toda a altura da tela
     <div className="flex flex-col min-h-screen">
-
-      {/* ── Banner superior (AdSense) ──────────────────────────────────────
-          Espaço reservado para um banner de 320×50 (tamanho mobile padrão).
-          Quando o AdSense for configurado, substitua o conteúdo deste div
-          pelo script/ins do Google Ads.                                    */}
-      <div className="ad-banner w-full h-[60px]">
-        {p.ad}
-      </div>
 
       {/* ── Conteúdo principal ─────────────────────────────────────────────
           flex-1 faz com que esta área cresça e ocupe o espaço disponível
@@ -94,12 +86,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </main>
 
-      {/* ── Banner inferior (AdSense) ───────────────────────────────────────
-          "sticky bottom-0" mantém o banner visível no rodapé enquanto o
-          usuário rola — maximiza a visibilidade do anúncio.                 */}
-      <div className="ad-banner w-full h-[60px] sticky bottom-0">
-        {p.ad}
-      </div>
     </div>
   );
 }

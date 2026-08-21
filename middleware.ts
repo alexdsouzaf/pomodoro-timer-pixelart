@@ -1,7 +1,7 @@
 /**
- * proxy.ts  —  Proxy de roteamento (substitui o middleware.ts do Next.js ≤15)
+ * middleware.ts  —  Middleware de roteamento (Next.js ≤15)
  *
- * No Next.js 16, o arquivo "proxy.ts" na raiz do projeto é o ponto de
+ * O arquivo "middleware.ts" na raiz do projeto é o ponto de
  * interceptação de TODAS as requisições antes que elas cheguem às páginas.
  * Funciona no Edge Runtime (sem Node.js completo), portanto é extremamente
  * rápido — pode ser executado direto no CDN, sem passar pelo servidor.
@@ -12,12 +12,12 @@
  *
  * Fluxo de uma requisição típica:
  *   1. Usuário acessa "/" (ou "/qualquer-coisa-sem-locale")
- *   2. proxy() é executado antes do React renderizar qualquer coisa
+ *   2. middleware() é executado antes do React renderizar qualquer coisa
  *   3. getLocale() lê o cabeçalho Accept-Language do navegador
- *   4. proxy() emite um redirect 307 para "/pt/..." ou "/en/..."
+ *   4. middleware() emite um redirect 307 para "/pt/..." ou "/en/..."
  *   5. O Next.js renderiza a página correta com o idioma detectado
  *
- * Se a URL já contém um locale (/pt/... ou /en/...), o proxy passa adiante
+ * Se a URL já contém um locale (/pt/... ou /en/...), o middleware passa adiante
  * sem fazer nada — evitando redirecionamentos infinitos.
  */
 import { NextResponse } from "next/server";
@@ -51,8 +51,6 @@ const defaultLocale = "pt";
  */
 function getLocale(request: NextRequest): string {
   const acceptLanguage = request.headers.get("accept-language") ?? "";
-  // Split by comma and inspect each language tag in priority order (no q-value parsing needed
-  // for a two-locale app: first tag that maps to a supported locale wins).
   const preferred = acceptLanguage
     .split(",")
     .map((s) => s.split(";")[0].trim().toLowerCase())
@@ -62,17 +60,15 @@ function getLocale(request: NextRequest): string {
 }
 
 /**
- * proxy  —  Função principal exportada (equivalente ao antigo `middleware`).
+ * middleware  —  Função principal exportada.
  *
- * Executada para toda requisição que corresponda ao `config.matcher` abaixo.
+ * Executada para toda requisição que corresponda ao `config.mixer` abaixo.
  * Retorna NextResponse.next() para deixar passar, ou NextResponse.redirect()
  * para redirecionar o usuário ao locale correto.
  */
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Se o pathname já começa com /pt ou /en, a requisição já está localizada.
-  // Basta deixar passar sem fazer nada para evitar redirecionamentos infinitos.
   const pathnameHasLocale = locales.some(
     (locale) =>
       pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
@@ -80,15 +76,13 @@ export function proxy(request: NextRequest) {
 
   if (pathnameHasLocale) return NextResponse.next();
 
-  // Detecta o locale preferido e prefixa o pathname com ele.
-  // Ex.: "/" → "/pt/"  |  "/about" → "/en/about"
   const locale = getLocale(request);
   request.nextUrl.pathname = `/${locale}${pathname}`;
   return NextResponse.redirect(request.nextUrl);
 }
 
 /**
- * config.matcher  —  Define em quais caminhos o proxy deve ser executado.
+ * config.matcher  —  Define em quais caminhos o middleware deve ser executado.
  *
  * A regex exclui:
  *   _next/static   → arquivos CSS/JS gerados pelo Next.js
@@ -99,12 +93,10 @@ export function proxy(request: NextRequest) {
  *   sitemap.xml    → mapa do site (gerado por app/sitemap.ts)
  *   *.svg/png/...  → assets estáticos da pasta /public
  *
- * Tudo o mais (páginas HTML) passa pelo proxy para detecção de locale.
+ * Tudo o mais (páginas HTML) passa pelo middleware para detecção de locale.
  */
 export const config = {
   matcher: [
-    // Run on all paths except Next.js internals, static files, API routes,
-    // and well-known files like robots.txt and sitemap.xml
     "/((?!_next/static|_next/image|favicon.ico|api/|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

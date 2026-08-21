@@ -10,7 +10,7 @@
  *   antes de qualquer renderização no cliente.
  *
  * Hierarquia de renderização:
- *   proxy.ts → app/[lang]/layout.tsx → app/[lang]/page.tsx → componentes
+ *   middleware.ts → app/[lang]/layout.tsx → app/[lang]/page.tsx → componentes
  *
  * Funções exportadas:
  *   generateStaticParams  → pré-gera as rotas /pt e /en em build time (SSG)
@@ -60,11 +60,13 @@ export async function generateStaticParams() {
  */
 export async function generateMetadata({
   params,
-}: LayoutProps<"/[lang]">): Promise<Metadata> {
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
   const { lang } = await params;
   // Fallback seguro: se o locale for inválido, usa o dicionário padrão (pt)
   const dict = hasLocale(lang) ? await getDictionary(lang) : await getDictionary("pt");
-  const baseUrl = "https://pomodoro-pixel.vercel.app";
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://pomodoro-pixel.workers.dev";
 
   return {
     title: dict.metadata.title,
@@ -103,7 +105,10 @@ export async function generateMetadata({
 export default async function LocaleLayout({
   children,
   params,
-}: LayoutProps<"/[lang]">) {
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
   // hasLocale garante que lang seja do tipo Locale; se não for válido, usa "pt"
   const resolvedLang = hasLocale(lang) ? lang : "pt";
